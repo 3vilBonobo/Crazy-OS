@@ -6,7 +6,9 @@ A desktop has developed taste. A system error grows a marble head, a folder look
 
 ## Explore
 
-Choose **Explore Desktop**, then open the local disk. Open folders, drag title bars, close applications or empty the simulated Recycle Bin. When each composition clears, another action advances the sequence. Try moving your pointer while the eyes are open.
+Choose **Explore Desktop**, then open the local disk. Open folders, drag title bars, close applications or empty the simulated Recycle Bin. The first two routine actions are quiet. After that, the desktop mixes normal work with contextual interruptions and larger compositions. Try moving the pointer quickly, adjusting the clock or asking the computer to shut down.
+
+Open **Start → Task Manager** or **My Computer → Task Manager** to try all 32 processes on demand. Some respond to dragging, tapping or pointer movement. Each also has a button you can activate with the keyboard. Choose **Make it worse** to keep going. Escape dismisses an interruption before it resets the desktop.
 
 **Play Movie** runs the six scenes in 35 seconds with a fixed seed. Keep the tab visible for recording. The last scene reboots the fictional desktop and offers a replay.
 
@@ -26,6 +28,7 @@ Run `npm run build` for strict TypeScript checks and a production build. Use `np
 ## How it works
 
 - `main.ts` manages application windows, interaction progress, Web Audio cues and the movie clock.
+- `mischief.ts` and `mischief.css` compose the 32 interactive prints from 24 local cutouts, graphics and live type.
 - `scenes.ts` builds the collage from positioned layers and GSAP timelines. Seeded variation controls placement, scale and rotation.
 - `style.css` provides the desktop, masks, patterns and responsive poster layout.
 - `icons.ts` draws the SVG desktop icons. See [asset credits](ATTRIBUTION.md).
