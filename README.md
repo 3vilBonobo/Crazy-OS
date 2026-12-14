@@ -6,7 +6,7 @@ A desktop has developed taste. A system error grows a marble head, a folder look
 
 ## Explore
 
-Choose **Explore Desktop**, then open the local disk. Open folders, drag title bars, close applications or empty the simulated Recycle Bin. The first two routine actions are quiet. After that, the desktop mixes normal work with contextual interruptions and larger compositions. Try moving the pointer quickly, adjusting the clock or asking the computer to shut down.
+Choose **Explore Desktop**, then open the local disk. Open folders, drag title bars, close applications or empty the simulated Recycle Bin. Expect a surprise every two or three routine actions. The desktop favours jokes related to what you just did, but any of the 32 can surface during ordinary exploration. Each fifth surprise brings a larger composition. Try dragging a window, moving the pointer quickly, typing a few characters and pausing, or leaving the desktop alone for 18 seconds. The clock and Shut Down trigger immediate responses outside animations.
 
 Open **Start → Task Manager** or **My Computer → Task Manager** to try all 32 processes on demand. Some respond to dragging, tapping or pointer movement. Each also has a button you can activate with the keyboard. Choose **Make it worse** to keep going. Escape dismisses an interruption before it resets the desktop.
 
@@ -28,6 +28,7 @@ Run `npm run build` for strict TypeScript checks and a production build. Use `np
 ## How it works
 
 - `main.ts` manages application windows, interaction progress, Web Audio cues and the movie clock.
+- `encounters.ts` controls pacing and draws without replacement. Run `node --test encounters.test.mjs` on Node 22.18+ to check discovery and repetition.
 - `mischief.ts` and `mischief.css` compose the 32 interactive prints from 24 local cutouts, graphics and live type.
 - `scenes.ts` builds the collage from positioned layers and GSAP timelines. Seeded variation controls placement, scale and rotation.
 - `style.css` provides the desktop, masks, patterns and responsive poster layout.

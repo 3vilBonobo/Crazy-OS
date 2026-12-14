@@ -1,4 +1,5 @@
-import {connect,manager,play,drawFrom,interrupted,dismiss} from './mischief'
+import {connect,manager,play,deck,interrupted,dismiss} from './mischief'
+import type {Trigger} from './encounters'
 import {icon} from './icons'
 import {scene,clearArt,point} from './scenes'
 
@@ -45,7 +46,12 @@ function openApp(i:number){
  w.innerHTML=`<header>${icon(i)}${labels[i]}${i===5?'.exe':''}<button aria-label="Minimize">_</button><button aria-label="Maximize">□</button><button aria-label="Close">×</button></header>${content[i]}`
  desktop.append(w);tasks.append(task);task.innerHTML=icon(i)+labels[i]
  if(i!==5 && innerWidth>700){w.style.left=(innerWidth-w.offsetWidth)*(.28+i*.1)+'px';w.style.top=(innerHeight-w.offsetHeight)*(.22+i*.09)+'px'}
- task.onclick=()=>{w.hidden=!w.hidden&&+w.style.zIndex===z;w.style.zIndex=String(++z)}
+ task.onclick=()=>{
+ if(film)return
+ w.hidden=!w.hidden&&+w.style.zIndex===z
+ w.style.zIndex=String(++z)
+ if(i!==5)react(w.hidden?'close':appTheme[i])
+ }
  w.onpointerdown=()=>{w.style.zIndex=String(++z)}
  const bar=w.querySelector('header')!
  const [min,max,close]=bar.querySelectorAll('button')
@@ -67,31 +73,40 @@ function openApp(i:number){
 }
 const timers:number[]=[]
 function later(fn:()=>void,ms:number){timers.push(window.setTimeout(fn,ms))}
-const groups={
- computer:[0,1,2,3],documents:[4,5,6,7],bin:[8,9,10,11],close:[12,13,14,15],
- drag:[16,17,18,19],clock:[20,21,22,23],pointer:[24,25],idle:[26,27],
- text:[28,29],shutdown:[30,31]
+const appTheme=['computer','documents','text','bin'] as const
+let active=false,lastInput=0,travel=0,pointerReady=0,typed=0,typeTimer=0
+let pending:Trigger|null=null
+function endScene(){
+ clearArt();busy=false
+ const trigger=pending
+ pending=null
+ if(trigger)react(trigger)
 }
-let quiet=2,interruptions=0,active=false,lastInput=0,travel=0
-function react(group:keyof typeof groups){
- if(film||busy||interrupted())return
+function react(group:Trigger){
+ if(film||interrupted())return
  active=true
  lastInput=Date.now()
- if(quiet>0){quiet--;return}
- quiet=1+Number(Math.random()<.28)
- if(++interruptions%3===0){advance();return}
- play(drawFrom(group,groups[group]))
+ // Keep the latest action during a cut instead of stacking several dialogs.
+ if(busy){pending=group;return}
+ const event=deck.next(group)
+ if(event==='scene'){advance();return}
+ if(event!==null){play(event);return}
+ if(group==='garden'||group==='aquarium'){
+ busy=true
+ show(group==='garden'?2:3)
+ later(endScene,4400)
+ }
 }
 setInterval(()=>{
- if(!active||film||busy||interrupted())return
- if(Date.now()-lastInput>45000 && document.hasFocus() && document.activeElement?.tagName!=='TEXTAREA'){
- active=false
- if(quiet===0){quiet=1;play(drawFrom('idle',groups.idle))}
- }
  travel=0
+ if(!active||film||busy||interrupted()||!document.hasFocus()||!menu.hidden)return
+ if(Date.now()-lastInput>18000&&document.activeElement?.tagName!=='TEXTAREA'){
+ active=false
+ play(deck.surprise('idle'))
+ }
 },1000)
 function reset(){
- dismiss();quiet=2;interruptions=0;active=false;travel=0
+ dismiss();deck.reset();active=false;travel=typed=0;pending=null;clearTimeout(typeTimer)
  timers.splice(0).forEach(clearTimeout);clearArt();step=0;busy=film=false
  document.body.classList.remove('playing')
  desktop.inert=false;tasks.replaceChildren();desktop.replaceChildren();openApp(5);clock()
@@ -112,7 +127,7 @@ function advance(){
  if(!step)seed=Math.floor(Math.random()*10000)
  show(step++)
  if(step===6){later(reboot,6100);return}
- later(()=>{clearArt();busy=false},step<3?3200:4300)
+ later(endScene,step<3?3200:4300)
 }
 function movie(){
  reset();film=played=true;seed=2;clock();document.body.classList.add('playing')
@@ -131,17 +146,15 @@ document.addEventListener('click',e=>{
  if(b.dataset.do==='reset'){reset();return}
  if(film)return
  if(b.dataset.do==='manager'){if(!busy)manager();return}
- if(b.dataset.do==='shutdown'){if(!busy)play(drawFrom('shutdown',groups.shutdown));return}
- if(b.id==='clock'){if(!busy)play(drawFrom('clock',groups.clock));return}
- if(b.dataset.do==='explore'){$('#a5').hidden=true;openApp(0);return}
+ if(b.dataset.do==='shutdown'){if(!busy)play(deck.surprise('shutdown'));return}
+ if(b.id==='clock'){if(!busy)play(deck.surprise('clock'));return}
+ if(b.dataset.do==='explore'){$('#a5').hidden=true;openApp(0);react('computer');return}
  if(b.dataset.do==='next'){
  const app=b.closest('article')?.id
  if(app==='a0')openApp(1)
  if(app==='a3')b.textContent='Recycle Bin is empty'
- if(app==='a1'&&!busy){
- busy=true;show(b.textContent==='Garden'?2:3)
- later(()=>{clearArt();busy=false},4400)
- }else react(app==='a3'?'bin':'computer')
+ if(app==='a1')react(b.textContent==='Garden'?'garden':'aquarium')
+ else react(app==='a3'?'bin':'computer')
  return
  }
  if(b.dataset.app){
@@ -149,19 +162,33 @@ document.addEventListener('click',e=>{
  if(i===4){movie();return}
  if(i!==5){document.getElementById('a5')?.setAttribute('hidden','')}
  openApp(i)
- if(i!==5)react((['computer','documents','text','bin'] as const)[i])
+ if(i!==5)react(appTheme[i])
  }
 })
 document.addEventListener('pointermove',e=>{
  lastInput=Date.now()
  if(film||interrupted())return
  point(e.clientX,e.clientY)
- if(active&&!e.buttons&&quiet===0&&!busy&&document.activeElement?.tagName!=='TEXTAREA'){
+ if(active&&!e.buttons&&!busy&&performance.now()>pointerReady&&document.activeElement?.tagName!=='TEXTAREA'){
  travel+=Math.hypot(e.movementX,e.movementY)
- if(travel>2400){travel=0;react('pointer')}
+ if(travel>Math.max(520,innerWidth*.75)){travel=0;pointerReady=performance.now()+4000;react('pointer')}
  }
 })
-document.addEventListener('input',()=>{lastInput=Date.now()})
+document.addEventListener('input',e=>{
+ if(!(e.target instanceof HTMLTextAreaElement)||film)return
+ lastInput=Date.now()
+ typed++
+ clearTimeout(typeTimer)
+ const editor=e.target
+ typeTimer=window.setTimeout(()=>{
+ if(typed>=5&&editor===document.activeElement&&!interrupted()){
+ typed=0
+ react('text')
+ }
+ },900)
+})
+document.addEventListener('pointerdown',()=>{lastInput=Date.now()})
+document.addEventListener('keydown',()=>{lastInput=Date.now()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;reset()}})
 reset()
 

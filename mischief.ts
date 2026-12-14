@@ -1,3 +1,4 @@
+import {encounters} from './encounters'
 import {icon} from './icons'
 import './mischief.css'
 
@@ -191,19 +192,7 @@ const cues:Record<number,string>={
  10:'Flick to release',11:'Tap to water',16:'Drag to align',17:'Pull sideways',
  18:'Swipe up',20:'Drag to rewind',24:'Move the pointer',25:'Move to spin',26:'Tap to blink',28:'Tap to shout'
 }
-const shuffle=<T>(values:T[])=>{
- const pool=values.slice()
- return ()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]
-}
-const decks=new Map<string,()=>number>()
-export function drawFrom(group:string,ids:number[]){
- let next=decks.get(group)?.()
- if(next===undefined){
- const pick=shuffle(ids)
- decks.set(group,pick);next=pick()
- }
- return next
-}
+export const deck=encounters()
 const title=document.createElement('header')
 const msg=document.createElement('p')
 msg.setAttribute('aria-live','polite')
@@ -242,6 +231,7 @@ export function manager(selected=-1){
  button(controls,'Back to work',close)
 }
 export function play(id:number,fromList=false){
+ deck.remember(id)
  const [name,prompt,action,result,draw]=tricks[id]
  frame(name+'.exe',false)
  msg.textContent=prompt
