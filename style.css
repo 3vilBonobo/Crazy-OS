@@ -1,0 +1,95 @@
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#008080;font:14px Tahoma,Arial,sans-serif;user-select:none;--gray:#c0c0c0}
+main,#windows,#art{position:absolute;inset:0 0 40px;overflow:hidden}
+#windows,#art{bottom:0;pointer-events:none}
+article{pointer-events:auto;position:absolute;inset:0;margin:auto;width:min(460px,96vw);height:fit-content;padding:4px;box-shadow:2px 2px #111}
+article[style*="left"]{right:auto;bottom:auto;margin:0}
+.raised,button{background:var(--gray);border:none;box-shadow:inset 1px 1px white,inset -1px -1px black,inset 2px 2px #ddd,inset -2px -2px #808080}
+.inset,button:active{box-shadow:inset 1px 1px #808080,inset -1px -1px white,inset 2px 2px black,inset -2px -2px #ddd}
+button{color:black;font:inherit;cursor:pointer;padding:5px 10px}
+button:focus-visible{outline:2px dotted black;outline-offset:-5px}
+svg{width:21px;height:21px;flex-shrink:0}
+nav{display:grid;width:110px;padding:14px 0;gap:12px}
+nav button,.folder button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:6px;box-shadow:none;background:none;padding:4px;min-height:74px;font-size:13px}
+nav button{color:white;text-shadow:1px 1px black}
+nav button:hover,nav button:focus-visible,.folder button:hover{background:#00008080;outline:1px dotted white}
+nav svg,.folder svg{width:43px;height:43px;filter:drop-shadow(1px 1px #222)}
+header,footer,.tray,aside button,#tasks,#tasks button,#start{display:flex;align-items:center;gap:6px}
+header{height:27px;background:linear-gradient(90deg,#000080,#1084d0);color:white;font-weight:bold;padding:3px 4px;cursor:move;touch-action:none;gap:3px}
+header svg{margin-right:3px}
+header button,header b{width:21px;height:20px;line-height:16px;padding:0;font-size:18px;font-weight:bold}
+header button:first-of-type,header b{margin-left:auto}
+header b{background:silver;color:black;text-align:center}
+footer{position:absolute;bottom:0;width:100%;height:40px;padding:5px;gap:9px}
+#tasks{flex:1;overflow:hidden;border-left:2px groove white;padding-left:7px}
+#tasks button,#start{height:30px;font-weight:bold;white-space:nowrap;overflow:hidden}
+#tasks button{width:175px;background:#ddd}
+#start{font-size:16px}
+.flag{width:20px;height:18px;transform:skewY(-12deg);background:conic-gradient(#4dbe26 25%,#ff0 0 50%,#007cff 0 75%,red 0);border:2px solid;position:relative}
+.flag:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 44%,black 44% 56%,transparent 56%),linear-gradient(90deg,transparent 44%,black 44% 56%,transparent 56%)}
+.tray{padding:1px 10px 1px 3px;white-space:nowrap;font-size:13px}
+#sound{box-shadow:none;padding:2px 4px;position:relative}
+.off:after{content:'×';position:absolute;right:0;color:red;font:bold 20px Arial}
+aside{position:absolute;bottom:39px;padding:5px 5px 5px 25px;background:linear-gradient(90deg,navy 22px,silver 22px)}
+aside button{box-shadow:none;width:100%;padding:11px}
+aside button:hover{background:navy;color:white}
+.folder,textarea{display:flex;width:100%;background:white;height:190px;align-items:start;padding:10px;resize:none}
+#a5{width:min(650px,74vw,105vh);container-type:inline-size}
+article.max{inset:0!important;width:100%!important;height:100%;overflow:auto}
+.max textarea,.max .folder{height:94%}
+.poster{position:relative;overflow:hidden;margin:7px;background:#fff5da;height:56cqw;isolation:isolate;color:#10100f}
+.poster:after{content:'';position:absolute;inset:0;border:2px inset silver}
+.sun,.disc{background:#ff4794;border-radius:100%}
+.sun{position:absolute;width:55%;aspect-ratio:1;left:48%;top:6%}
+.poster img{position:absolute;width:51%;right:1%;top:2%;transform:rotate(-9deg);filter:drop-shadow(5px 4px #111)}
+.poster .bloom{width:24%;right:30%;top:63%}
+h1{position:absolute;left:3%;top:6%;font:1000 18.5cqw/.8 'Arial Black',Arial,sans-serif;transform:scaleX(.74);transform-origin:left top;letter-spacing:-1.45cqw;margin:0;-webkit-text-stroke:.55cqw}
+.checks{background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/6vmin 6vmin;height:54vmin}
+.poster .checks{position:absolute;inset:78% 0 0 38%;background-size:6cqw 6cqw}
+.tag,.strip{background:#dbff19;color:black;font:900 2cqw 'Courier New',monospace;padding:.5cqw 1cqw;border:2px solid;white-space:nowrap}
+.tag{position:absolute;bottom:5%;right:2%;transform:rotate(-6deg)}
+.choices{display:flex;gap:10px;padding:4px 8px 10px}
+.choices button{flex:1;min-height:39px;font-weight:bold}
+.choices button:first-child{outline:1px solid black}
+@media(max-width:740px){
+#a5{width:96vw}
+nav{display:flex;flex-flow:column wrap;max-height:100%;gap:3px}
+nav button{width:98px}
+.choices button{font-size:13px;padding:3px}
+#tasks button{font-size:0;width:auto}
+.playing #tasks button{font-size:12px}
+}
+#art{isolation:isolate}
+.layer{position:absolute;translate:-50% -50%;text-align:center}
+.layer img,.bin svg{display:block;width:100%;height:auto}
+.frame{padding:4px;min-width:145px;font-weight:bold}
+.frame header{white-space:nowrap;overflow:hidden;font-size:clamp(10px,2vmin,16px)}
+.frame p{padding:0 4px 28vmin}
+.disc,.socket,.eye{aspect-ratio:1}
+.socket{background:black}
+.eye{overflow:hidden;border-radius:50%;background:#ddd}
+.eye img{scale:1.04}
+.strip{font-size:3.5vmin;padding:1vmin 0}
+.s2{background:#d6ff00}
+.dots{height:200vh;background:radial-gradient(#0006 1px,transparent 2px) 0 0/7px 7px}
+.type{font:1000 25vmin/.85 'Arial Black',Arial,sans-serif;letter-spacing:-2vmin;-webkit-text-stroke:1vmin;white-space:nowrap}
+.s3{background:linear-gradient(#11006c,#0048ff 60%,#ff69af)}
+.grid{height:80vh;background:linear-gradient(white 1px,transparent 1px),linear-gradient(90deg,white 1px,transparent 1px);background-size:6vmin 6vmin;transform:perspective(40vh) rotateX(60deg)}
+.water{height:44vmin;background:radial-gradient(circle at 50% 50%,#fff983 25%,transparent 25.5%),linear-gradient(#ff5892 50%,#18ece8 50%,blue)}
+.s4{background:#ff7229}
+.s4 .disc{background:#eaff00}
+.bin svg{image-rendering:pixelated;filter:drop-shadow(1vmin 1vmin black)}
+.s5{background:#1937fe;color:white}
+.s5 .type{text-shadow:1.5vmin 1.5vmin black}
+.s5 .water{background:#ffedcd}
+.boot{position:absolute;inset:0;background:black;color:white;font:20px monospace;padding:6vw}
+.playing nav,.playing article{pointer-events:none}
+[hidden]{display:none!important}
+#windows{isolation:isolate}
+main{isolation:isolate}
+@media(max-width:740px) and (min-height:600px){
+ nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;justify-items:center}
+ nav button{min-height:0;font-size:12px}
+ nav svg{height:34px;width:34px}
+}
+.playing #tasks button:not([data-do]){display:none}
