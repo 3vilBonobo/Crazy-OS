@@ -1,22 +1,24 @@
+import {residents} from './residents'
+import {driveWindow,operations,type Operation} from './drive'
 import {connect,manager,interrupted,dismiss} from './mischief'
 import {filename,source,works,type Exhibit} from './gallery'
-import {audioCues,exhibit,cancelArt,creation,fresh,investigate,ordinary,pointer,settle,tide} from './interventions'
+import {audioCues,drive,exhibit,cancelArt,creation,fresh,investigate,ordinary,pointer,settle,tide} from './interventions'
 import {icon} from './icons'
 import {scene,clearArt} from './scenes'
 
 const $=(s:string)=>document.querySelector<HTMLElement>(s)!
-const labels=['My Computer','My Documents','Read Me.txt','Recycle Bin','Play Movie','CTRL+ART+DEL']
+const labels=['My Computer','My Documents','Read Me.txt','Recycle Bin','Play Movie','CTRL+ART+DEL','Drive (B:)']
 const menu=$('aside'), tasks=$('#tasks'), desktop=$('#windows')
 const canvas=$('main')
 canvas.tabIndex=0
 canvas.ariaLabel='Desktop. Press Enter here to summon the pointer artwork.'
 canvas.addEventListener('keydown',e=>{
- if(e.target===canvas&&e.key==='Enter'&&!film)creation(innerWidth*.45,innerHeight*.42,true)
+ if(e.target===canvas&&e.key==='Enter'&&!film)creation(innerWidth*.45,innerHeight*.42)
 })
 const mode=new URLSearchParams(location.search).get('preview')
 const legacy=mode==='legacy'
 const managerLink=legacy?'<button data-do="manager">'+icon(5)+'Task Manager</button>':''
-const button=(i:number)=>`<button data-app="${i}">${icon(i)}${labels[i]}</button>`
+const button=(i:number)=>`<button data-app="${i}">${icon(i===6?0:i)}${labels[i]}</button>`
 $('nav').innerHTML=[0,1,2,3].map(button).join('')
 menu.innerHTML=[5,4,0,1,2,3].map(button).join('')+'<hr>'+managerLink+'<button data-do="reset">Restart...</button>'
 let z=1,film=false,muted=false
@@ -45,11 +47,11 @@ const cover=`<div class="poster inset">
 <div class="choices"><button data-do="explore">Explore Desktop</button>
 <button data-app="4">▶ &nbsp;Play Movie</button></div>`
 const content=[
- '<div class="folder"><button data-do="next">'+icon(0)+'Local Disk (C:)</button>'+button(1)+managerLink+'</div>',
- '<div class="folder"><button data-do="next">'+icon(1)+'Aquarium</button><button data-do="next">'+icon(1)+'Garden</button></div>',
- '<textarea aria-label="Read Me" spellcheck="false">CTRL+ART+DEL\n\nOffice hours: Monday to Friday, inclusive.\n\nUse the arrow keys on a title bar to move a window. Press Escape to dismiss an effect. Start > Restart clears the desktop.</textarea>',
- '<div class="folder"><button data-do="next">'+icon(3)+'Empty Recycle Bin</button></div>','',cover]
-// The last discarded item receives the solo show. Files are fictional copies.
+ '<div class="folder"><button data-do="next">'+icon(0)+'Local Disk (C:)</button>'+button(6)+button(1)+managerLink+'</div>',
+ '<div class="folder"><button data-resident="fish">'+icon(1)+'Aquarium</button><button data-resident="flower">'+icon(1)+'Garden</button></div>',
+ '<textarea aria-label="Read Me" spellcheck="false">CTRL+ART+DEL\n\nOpen Aquarium and Garden in My Documents. Drag one onto the other or tap either to trade costumes. Use Bin to send one to the gallery.\n\nClick the empty desktop for a little divine assistance.\n\nUse the arrow keys on a title bar to move a window. Press Escape to dismiss an effect. Start > Restart clears the desktop.</textarea>',
+ '<div class="folder"><button data-do="next">'+icon(3)+'Empty Recycle Bin</button></div>','',cover,driveWindow]
+const pets=residents(canvas,discard)
 const bin=new Set<Exhibit>(['banana'])
 function contents(){
  const folder=document.querySelector<HTMLElement>('#a3 .folder')
@@ -61,7 +63,7 @@ function contents(){
  const files=document.createElement('div')
  files.className='bin-files'
  files.innerHTML=[...bin].reverse().map(id=>
-  `<figure><img alt="" src="${source(id)}"><figcaption>${filename(id)}</figcaption></figure>`
+  id==="fish"||id==="flower" ? `<button data-resident="${id}"><img alt="" src="${source(id)}">Restore ${filename(id)}</button>` : `<figure><img alt="" src="${source(id)}"><figcaption>${filename(id)}</figcaption></figure>`
  ).join('')
  folder.append(files)
 }
@@ -75,10 +77,11 @@ function releaseWave(){settle(()=>discard('boat'))}
 function openApp(i:number){
  const old=document.getElementById('a'+i)
  if(old){old.hidden=false;old.style.zIndex=String(++z);return}
+ const glyph=icon(i===6?0:i)
  const w=document.createElement('article'),task=document.createElement('button')
  w.id='a'+i;w.className='raised';w.style.zIndex=String(++z)
- w.innerHTML=`<header>${icon(i)}${labels[i]}${i===5?'.exe':''}<button aria-label="Minimize">_</button><button aria-label="Maximize">□</button><button aria-label="Close">×</button></header>${content[i]}`
- desktop.append(w);if(i===3)contents();tasks.append(task);task.innerHTML=icon(i)+labels[i]
+ w.innerHTML=`<header>${glyph}${labels[i]}${i===5?'.exe':''}<button aria-label="Minimize">_</button><button aria-label="Maximize">□</button><button aria-label="Close">×</button></header>${content[i]}`
+ desktop.append(w);if(i===1)pets.update();if(i===3)contents();tasks.append(task);task.innerHTML=glyph+labels[i]
  if(i!==5 && innerWidth>700&&innerHeight>=450){w.style.left=(innerWidth-w.offsetWidth)*(.28+i*.1)+'px';w.style.top=(innerHeight-w.offsetHeight)*(.22+i*.09)+'px'}
  task.onclick=()=>{
  if(film)return
@@ -126,7 +129,7 @@ function openApp(i:number){
 const timers:number[]=[]
 function later(fn:()=>void,ms:number){timers.push(window.setTimeout(fn,ms))}
 function reset(){
- dismiss();fresh();menu.hidden=true
+ dismiss();fresh();pets.reset();menu.hidden=true
  bin.clear();bin.add('banana')
  timers.splice(0).forEach(clearTimeout);clearArt();film=false
  document.body.classList.remove('playing')
@@ -151,8 +154,20 @@ function movie(){
 }
 document.addEventListener('click',e=>{
  const b=(e.target as Element).closest('button')
+ const menuWasOpen=!menu.hidden
  menu.hidden=b?.id==='start'?!menu.hidden:true
- if(!b)return
+ if(!b){
+  if(e.target===canvas&&!menuWasOpen&&!film&&!interrupted())creation(e.clientX,e.clientY)
+  return
+ }
+ const id=b.dataset.resident
+ if(id==='fish'||id==='flower'){
+  cancelArt()
+  pets.release(id,b)
+  if(bin.delete(id))contents()
+  ordinary()
+  return
+ }
  audio??=new AudioContext();void audio.resume()
  if(b===sound){muted=!muted;sound.classList.toggle('off',muted);sound.ariaLabel=muted?'Enable sound':'Mute sound';tone();return}
  tone(800,.08)
@@ -165,30 +180,21 @@ document.addEventListener('click',e=>{
  return
  }
  if(b.dataset.do==='explore'){$('#a5').hidden=true;openApp(0);ordinary();return}
+ if(b.dataset.drive){
+ drive(b.dataset.drive as Operation,(b.querySelector('.drive-level')??b).getBoundingClientRect(),()=>discard('slice'))
+ return
+ }
  if(b.dataset.do==='next'){
  const app=b.closest('article')?.id
  if(app==='a0')openApp(1)
  if(app==='a3'){
- const latest=[...bin].pop()
+ const collection=[...bin].reverse()
+ const latest=collection[0]
  if(!latest)return
  bin.clear();contents()
  b.closest('article')?.querySelector('header')?.focus()
- exhibit(latest)
+ exhibit(latest,collection)
  return
- }
- if(app==='a1'){
- const name=b.textContent==='Garden'?'flower':'fish'
- const folder=b.parentElement!
- folder.querySelector('.discard')?.remove()
- const copy=document.createElement('button')
- copy.className='discard'
- copy.innerHTML=`<img alt="${name}" src="${source(name)}">Discard copy`
- copy.onclick=()=>{
- discard(name)
- copy.textContent='Sent to Recycle Bin'
- copy.disabled=true
- }
- folder.append(copy)
  }
  ordinary()
  return
@@ -199,16 +205,14 @@ document.addEventListener('click',e=>{
  if(i!==5){document.getElementById('a5')?.setAttribute('hidden','')}
  openApp(i)
  ordinary()
+
  }
 })
-let previous:PointerEvent|undefined
 document.addEventListener('pointermove',e=>{
  if(film||interrupted()||!menu.hidden)return
  if(e.pointerType==='touch'&&e.target!==canvas)return
  if(e.buttons&&e.pointerType!=='touch')return
- const distance=previous?Math.hypot(e.clientX-previous.clientX,e.clientY-previous.clientY):0
- previous=e
- pointer(e.clientX,e.clientY,distance,e.target===canvas)
+ pointer(e.clientX,e.clientY)
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
@@ -235,15 +239,21 @@ if(mode==='review'){
  const rect=$('#a0').getBoundingClientRect()
  later(()=>{desktop.replaceChildren();tasks.replaceChildren();investigate(rect,true)},600)
  })
- replay('2 · Creation',()=>creation(innerWidth*.45,innerHeight*.42,true))
+ replay('2 · Creation',()=>creation(innerWidth*.45,innerHeight*.42))
  replay('3 · Wave',()=>{tide(innerWidth*.4,new DOMRect(innerWidth*.35,100,250,155),true);releaseWave()})
  let selection=0
  replay('4 · Gallery',()=>exhibit(works[selection++%works.length]))
+ operations.forEach((op,index)=>replay((5+index)+' · '+op,()=>{
+ openApp(6)
+ const rect=$('.drive-level').getBoundingClientRect()
+ drive(op,rect,()=>discard('slice'))
+ }))
  replay('Clear',()=>{})
 }
 
 window.addEventListener('resize',()=>{
- cancelArt()
+ // The responsive exhibition owns the only remaining copy of an emptied bin.
+ if(!canvas.querySelector('.act-gallery'))cancelArt()
  for(const w of desktop.querySelectorAll<HTMLElement>('article')){
  if(!w.style.left)continue
  const width=Math.min(w.id==='a5'?650:460,innerWidth*.96)

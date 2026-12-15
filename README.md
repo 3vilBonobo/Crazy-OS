@@ -4,18 +4,21 @@
 
 A desktop has developed taste. A system error grows a marble head, a folder looks back at you, and a goldfish escapes through a stack of windows.
 
-## Four desktop interventions
+## Desktop interventions
 
-Explore the [desktop](https://3vilbonobo.github.io/Crazy-OS/) or use the [review controls](https://3vilbonobo.github.io/Crazy-OS/?preview=review) to replay individual scenes.
+Run locally to try the latest changes. The GitHub Pages link above follows the last published build.
+
+- Open My Computer → Drive (B:) for the fictional hardware utilities. Choose Benchmark to run the inspection. Hover over the fruit or adjust the lens slider. In Defragment, send the spare slice to the bin. In Capacity, press the oversized banana. Empty the bin to exhibit Sector No. 5. Local Disk (C:) still opens My Documents.
 
 - Open an application, then maximize it and close it. The Ministry measures the vacancy.
-- After a few desktop actions, move across the empty desktop. Dodge the hand or let it catch you. Focus the desktop and press Enter for a keyboard alternative.
-- Drag a title bar sideways after two ordinary actions. Keep pulling, then release. Arrow keys move a focused title bar. Click the boat in the tray to send it to the Recycle Bin.
-- Empty the Recycle Bin to exhibit the most recently discarded item. The bin starts with Lunch.bmp. Open My Documents → Garden or Aquarium and discard a copy to change the show. Touch the artwork to become its co-author. The exhibition ends automatically, or dismiss it with Escape or ×.
+- Click or tap the empty desktop. Dodge the hand or let it catch you. Focus the desktop and press Enter for a keyboard alternative.
+- Drag a title bar sideways. Keep pulling, then release. Arrow keys move a focused title bar. Click the boat in the tray to send it to the Recycle Bin.
+- Open My Documents → Aquarium and Garden. Gerald and Daisy stay on the desktop. Drag them together or activate either portrait to swap costumes. Arrow keys move a focused portrait. Reopen its folder to locate it.
+- Try dragging Gerald onto the Recycle Bin twice. Bin or Delete works immediately. Restore either resident from the bin or empty it to exhibit your collection, newest first. Next visits each piece. Touch an artwork to become its co-author.
 
-The first two ordinary operations stay quiet. Each encounter clears automatically and has a short cooldown. Consecutive repeats need six actions. Use Escape or the × in the upper right to dismiss the art. Start → Restart clears the desktop.
+Window inspections are occasional. Explicit drive utilities and multi-item shows stay open until dismissed. Use Escape or × to dismiss art. Start → Restart clears the desktop.
 
-Append `?preview=review` to replay the four pieces directly. Repeated presses of Gallery cycle through all four exhibits. Each button starts with a clean desktop and keeps the final frame available until dismissed. Use `?preview=legacy` for the previous 32 dialogs via Start → Task Manager. The old poster and film remain accessible through Start. They have not been redesigned in this milestone.
+Append `?preview=review` to replay the seven pieces directly. Repeated presses of Gallery cycle through all five exhibits. Each button starts with a clean desktop and keeps the final frame available until dismissed. Use `?preview=legacy` for the previous 32 dialogs via Start → Task Manager. The old poster and film remain accessible through Start. They have not been redesigned in this milestone.
 
 ## Local development
 
@@ -31,6 +34,7 @@ Run `npx tsc --noEmit` and `npx vite build --outDir dist` for a check without ch
 ## How it works
 
 - `main.ts` manages application windows, interaction progress, Web Audio cues and the movie clock.
+- `drive.ts` and `drive.css` contain the three Banana Drive performances.
 - `gallery.ts` and `gallery.css` define the miniature collection and its responsive exhibition layout.
 - `interventions.ts` and `interventions.css` implement the prototype triggers, motion and layout.
 - `encounters.ts` controls legacy pacing and draws without replacement. Run `node --test encounters.test.mjs` on Node 22.18+ to check discovery and repetition.

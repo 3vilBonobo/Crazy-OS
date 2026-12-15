@@ -1,0 +1,20 @@
+.resident{position:absolute;width:clamp(98px,12vw,150px);height:clamp(88px,18dvh,154px);touch-action:none}
+.resident .portrait{position:relative;width:100%;height:100%;padding:0 0 30px;background:none;box-shadow:none;cursor:grab}
+.resident img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(3px 4px 0 #00164466);pointer-events:none}
+.resident span,.resident .send{position:absolute;bottom:0;font:12px Tahoma,Arial}
+.resident span{left:0;background:navy;color:white;padding:4px 2px;bottom:4px}
+.resident .send{right:0;min-width:36px;height:30px;padding:3px}
+.resident .costume{position:absolute;top:-3%;left:30%;width:48%;height:46%;transform:rotate(25deg)}
+.resident.flower .costume{left:18%;width:65%;top:10%}
+.fish.turned img:first-child{transform:scaleX(-1)}
+.flower.turned img:first-child{transform:rotate(65deg)}
+.resident.carried{z-index:1}
+.resident.carried .portrait{cursor:grabbing}
+.resident:focus-within{outline:1px dotted white}
+#a3 .folder{overflow:auto}
+#a3 .bin-files button{min-height:0;font-size:12px;gap:2px}
+#intervention .next-work{position:absolute;bottom:8px;right:8px;z-index:3;pointer-events:auto;height:34px}
+@media(prefers-reduced-motion:no-preference){.resident img{transition:transform .35s ease-out}}
+
+.resident .portrait:focus-visible{outline:2px dotted navy}
+#a1 [data-resident] small{font-size:11px;color:navy}

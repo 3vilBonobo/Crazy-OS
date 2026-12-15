@@ -1,4 +1,5 @@
 import gsap from 'gsap'
+import {operate,printDrive,descriptions,type Operation} from './drive'
 import {gallery,type Exhibit} from './gallery'
 import {icon} from './icons'
 import './interventions.css'
@@ -23,12 +24,12 @@ main.append(exit)
 const still=matchMedia('(prefers-reduced-motion: reduce)')
 const q=(s:string)=>stage.querySelector<HTMLElement>(s)!
 const plate=(name:string,cls=name)=>`<img class="${cls}" alt="" src="./plates/${name}.webp">`
-type Kind='gallery'|'closure'|'creation'|'tide'
+type Kind='drive'|'gallery'|'closure'|'creation'|'tide'
 let acquisition=0
 let restoreFocus:HTMLElement|null=null
 let current:Kind|undefined
 let tl=gsap.timeline()
-let count=0, cooldown=0, travel=0
+let count=0, cooldown=0
 let contact=false, landed=false
 let handX=0,handY=0
 let last:Kind|undefined
@@ -38,7 +39,7 @@ const clamp=gsap.utils.clamp
 
 export function cancelArt(){
  const hadArt=!!current
- const returnToGallery=current==='gallery'&&(stage.contains(document.activeElement)||document.activeElement===exit)
+ const returnToControl=(current==='drive'||current==='gallery')&&(stage.contains(document.activeElement)||document.activeElement===exit)
  stage.setAttribute('aria-hidden','true')
  if(current){cooldown=performance.now()+2400;count=0}
  current=undefined
@@ -48,11 +49,10 @@ export function cancelArt(){
  stage.removeAttribute('style')
  stage.className=''
  stage.replaceChildren()
- if(returnToGallery)restoreFocus?.focus()
+ if(returnToControl)restoreFocus?.focus()
  restoreFocus=null
  main.classList.remove('printing')
  notice.textContent=''
- travel=0
  return hadArt
 }
 export function fresh(){
@@ -127,8 +127,7 @@ function reach(x:number,y:number){
  if(still.matches){gsap.set(arm,pose);return}
  gsap.to(arm,{...pose,duration:.34,overwrite:'auto',ease:'power2.out'})
 }
-export function creation(x:number,y:number,preview=false){
- if(!preview&&!eligible('creation'))return
+export function creation(x:number,y:number){
  begin('creation',`<div class="heaven">${plate('sky')}<div class="halo"></div>
  <img class="pillar" alt="" src="./column.webp"><img class="pillar twin" alt="" src="./column.webp"></div>
  <div class="finger">${plate('finger','finger-scan')}</div><div class="miracle"><div class="slip">LET THERE<br>BE LIGHT.<hr>TONER LOW</div>
@@ -166,21 +165,18 @@ function touch(){
  gsap.to(q('.finger'),{xPercent:stage.classList.contains('leftward')?-110:110,duration:.7,delay:1.15})
  }
 }
-export function pointer(x:number,y:number,distance:number,onDesktop:boolean){
+export function pointer(x:number,y:number){
  if(current==='creation'){
  handX=x;handY=y
  if(!contact)reach(x,y)
  else if(!still.matches)gsap.to(q('.miracle'),{left:clamp(60,main.clientWidth-60,x),top:clamp(60,main.clientHeight-150,y),duration:.16,overwrite:'auto'})
  return
  }
- if(!onDesktop||!eligible('creation'))return
- travel+=distance
- if(travel>Math.min(420,innerWidth*.4))creation(x,y)
 }
 
 export function tide(dx:number,windowRect:DOMRect,preview=false){
  if(current!=='tide'){
- if(!preview&&(!eligible('tide')||Math.abs(dx)<Math.min(65,innerWidth*.12)))return
+ if(!preview&&(current||Math.abs(dx)<Math.min(65,innerWidth*.12)))return
  landed=false
  begin('tide',`<div class="sea">
  ${plate('wave')}<div class="sunrise"></div>
@@ -228,11 +224,23 @@ export function settle(discardBoat:()=>void){
  retire(4.6)
 }
 
-export function exhibit(id:Exhibit){
+export function exhibit(id:Exhibit,collection:Exhibit[]=[id]){
  const work=gallery(id,++acquisition)
  begin('gallery',work.html,work.description)
  stage.removeAttribute('aria-hidden')
  restoreFocus=document.activeElement as HTMLElement
+ if(collection.length>1){
+  const next=document.createElement('button')
+  next.className='next-work'
+  const index=collection.indexOf(id)
+  next.textContent='Next ›  '+(index+1)+' / '+collection.length
+  next.onclick=()=>{
+   const origin=restoreFocus
+   exhibit(collection[(index+1)%collection.length],collection)
+   restoreFocus=origin
+  }
+  stage.append(next)
+ }
  const piece=q('.masterpiece')
  const visitors=stage.querySelectorAll('.critic,.public-left,.public-right')
  // The illustration sits over the desktop. Prevent clicks passing through to hidden windows.
@@ -249,7 +257,7 @@ export function exhibit(id:Exhibit){
    .from(q('.caption'),{opacity:0,duration:.3},1.5)
    .from(q('.masterpiece em'),{scale:0,duration:.24},2.1)
  }
- retire(10)
+ if(collection.length===1)retire(10)
  piece.onclick=()=>{
   if(piece.ariaDisabled==='true')return
   piece.ariaDisabled='true'
@@ -270,6 +278,14 @@ export function exhibit(id:Exhibit){
     .to(q('.second-critic'),{rotation:-18,duration:.25},.52)
     .from(q('.caption'),{scale:1.24,duration:.4},.64)
   }
-  retire(6)
+  if(collection.length===1)retire(6)
  }
+}
+
+export function drive(op:Operation,origin:DOMRect,discard:()=>void){
+ begin('drive',printDrive(op),descriptions[op])
+ stage.removeAttribute('aria-hidden')
+ restoreFocus=document.activeElement as HTMLElement
+ q('.drive-art').onclick=e=>e.stopPropagation()
+ operate(op,stage,tl,still.matches,origin,discard,sound)
 }
