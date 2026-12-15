@@ -8,6 +8,8 @@ A desktop has developed taste. A system error grows a marble head, a folder look
 
 Run locally to try the latest changes. The GitHub Pages link above follows the last published build.
 
+- Start → Shut Down opens an optional exhibition at any time. The most recent subject takes the plinth. Earlier subjects, drive tools, inspections and Gerald's escape change the print. Return to Desktop or Escape keeps the session. Restart clears it. History stays in memory and excludes document text.
+
 - Open My Computer → Drive (B:) for the fictional hardware utilities. Choose Benchmark to run the inspection. Hover over the fruit or adjust the lens slider. In Defragment, send the spare slice to the bin. In Capacity, press the oversized banana. Empty the bin to exhibit Sector No. 5. Local Disk (C:) still opens My Documents.
 
 - Close a window on a fresh desktop. The Ministry measures its vacant footprint. Appeal to reopen the same window, including any edits in Read Me.

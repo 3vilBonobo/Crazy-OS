@@ -1,3 +1,4 @@
+import {session} from './collection'
 import gsap from 'gsap'
 import {operate,printDrive,descriptions,type Operation} from './drive'
 import {gallery,type Exhibit} from './gallery'
@@ -84,6 +85,7 @@ export function investigate(rect:DOMRect,preview=false,title='',reopen?:()=>void
  ordinary()
  if(current==='closure')cancelArt()
  if(!preview&&last&&!eligible('closure'))return
+ if(!preview)session.inspections++
  const width=Math.min(rect.width,main.clientWidth-16)
  const height=Math.min(Math.max(174,rect.height),main.clientHeight-20)
  const x=clamp(8,main.clientWidth-width-8,rect.x)
@@ -235,6 +237,7 @@ export function settle(discardBoat:()=>void){
 }
 
 export function exhibit(id:Exhibit,collection:Exhibit[]=[id]){
+ session.remember(id)
  const work=gallery(id,++acquisition)
  begin('gallery',work.html,work.description)
  stage.removeAttribute('aria-hidden')
@@ -293,6 +296,8 @@ export function exhibit(id:Exhibit,collection:Exhibit[]=[id]){
 }
 
 export function drive(op:Operation,origin:DOMRect,discard:()=>void){
+ session.drive=op
+ session.remember('banana')
  begin('drive',printDrive(op),descriptions[op])
  stage.removeAttribute('aria-hidden')
  restoreFocus=document.activeElement as HTMLElement

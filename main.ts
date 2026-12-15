@@ -1,3 +1,5 @@
+import {newSession,session} from './collection'
+import {finalExhibition} from './finale'
 import {clearMinistry,clearSpy,compress,leaveOverlap,overlap,unpack} from './ministry'
 import {residents} from './residents'
 import {driveWindow,operations,type Operation} from './drive'
@@ -21,7 +23,7 @@ const legacy=mode==='legacy'
 const managerLink=legacy?'<button data-do="manager">'+icon(5)+'Task Manager</button>':''
 const button=(i:number)=>`<button data-app="${i}">${icon(i===6?0:i)}${labels[i]}</button>`
 $('nav').innerHTML=[0,1,2,3].map(button).join('')
-menu.innerHTML=[5,4,0,1,2,3].map(button).join('')+'<hr>'+managerLink+'<button data-do="reset">Restart...</button>'
+menu.innerHTML=[5,4,0,1,2,3].map(button).join('')+'<hr>'+managerLink+'<button data-do="shutdown">Shut Down...</button><button data-do="reset">Restart...</button>'
 let z=1,film=false,muted=false
 let audio:AudioContext|undefined
 function tone(f=520,d=.13){
@@ -69,6 +71,8 @@ function contents(){
  folder.append(files)
 }
 function discard(id:Exhibit){
+ session.remember(id)
+ session.discarded.add(id)
  bin.delete(id)
  bin.add(id)
  contents()
@@ -101,6 +105,7 @@ function openApp(i:number){
  w.remove();task.remove()
  clearSpy()
  if(!film)investigate(rect,false,labels[i],()=>{
+  session.appeals++
   if(document.getElementById(w.id)){openApp(i);return}
   desktop.append(w);tasks.append(task)
   w.style.zIndex=String(++z)
@@ -142,6 +147,7 @@ function openApp(i:number){
 const timers:number[]=[]
 function later(fn:()=>void,ms:number){timers.push(window.setTimeout(fn,ms))}
 function reset(){
+ Object.assign(session,newSession())
  clearMinistry();dismiss();fresh();pets.reset();menu.hidden=true
  bin.clear();bin.add('banana')
  timers.splice(0).forEach(clearTimeout);clearArt();film=false
@@ -186,6 +192,12 @@ document.addEventListener('click',e=>{
  tone(800,.08)
  if(b.dataset.do==='reset'){reset();return}
  if(film)return
+ if(b.dataset.do==='shutdown'){
+  clearMinistry()
+  cancelArt()
+  finalExhibition(reset)
+  return
+ }
  if(b.dataset.do==='manager'&&legacy){cancelArt();manager();return}
  if(b.id==='clock'){
  const t=$('time')

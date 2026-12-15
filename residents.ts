@@ -1,3 +1,4 @@
+import {session} from './collection'
 import {source} from './gallery'
 import './residents.css'
 
@@ -43,6 +44,7 @@ export function residents(main:HTMLElement,discard:(id:Resident)=>void){
   }
  }
  function release(id:Resident,from:HTMLElement){
+  session.remember(id)
   const origin=from.getBoundingClientRect()
   const existing=live.get(id)
   if(existing){
@@ -115,6 +117,8 @@ export function residents(main:HTMLElement,discard:(id:Resident)=>void){
     if(target?.closest('nav [data-app="3"],#a3')){
      if(id==='fish'&&!escaped){
       escaped=true
+      session.escaped=true
+      session.remember('fish')
       dock(el,id)
       animate(el,p.clientX-el.offsetLeft,p.clientY-el.offsetTop)
       el.querySelector('span')!.textContent='Nice try.'
