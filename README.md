@@ -10,7 +10,9 @@ Run locally to try the latest changes. The GitHub Pages link above follows the l
 
 - Open My Computer → Drive (B:) for the fictional hardware utilities. Choose Benchmark to run the inspection. Hover over the fruit or adjust the lens slider. In Defragment, send the spare slice to the bin. In Capacity, press the oversized banana. Empty the bin to exhibit Sector No. 5. Local Disk (C:) still opens My Documents.
 
-- Open an application, then maximize it and close it. The Ministry measures the vacancy.
+- Close a window on a fresh desktop. The Ministry measures its vacant footprint. Appeal to reopen the same window, including any edits in Read Me.
+- Minimize a window and restore it from its taskbar button to watch it fold down and spring back.
+- Drag one window across another or move its focused title bar with arrow keys. The shared area opens a spy's blinds. Release to catch the pigeon. A sideways drag away from other windows can still raise a wave.
 - Click or tap the empty desktop. Dodge the hand or let it catch you. Focus the desktop and press Enter for a keyboard alternative.
 - Drag a title bar sideways. Keep pulling, then release. Arrow keys move a focused title bar. Click the boat in the tray to send it to the Recycle Bin.
 - Open My Documents → Aquarium and Garden. Gerald and Daisy stay on the desktop. Drag them together or activate either portrait to swap costumes. Arrow keys move a focused portrait. Reopen its folder to locate it.

@@ -80,9 +80,10 @@ function retire(time:number){
 }
 
 // The report measures the actual vacancy, including partially obscured windows.
-export function investigate(rect:DOMRect,preview=false){
+export function investigate(rect:DOMRect,preview=false,title='',reopen?:()=>void){
  ordinary()
- if(!preview&&!eligible('closure'))return
+ if(current==='closure')cancelArt()
+ if(!preview&&last&&!eligible('closure'))return
  const width=Math.min(rect.width,main.clientWidth-16)
  const height=Math.min(Math.max(174,rect.height),main.clientHeight-20)
  const x=clamp(8,main.clientWidth-width-8,rect.x)
@@ -98,6 +99,15 @@ export function investigate(rect:DOMRect,preview=false){
   <div class="audit">Who authorised the gap?</div></div>
  </div>`,'Two officials are inspecting the space left by the window. '+area+' pixels unaccounted for.')
  Object.assign(q('.vacancy').style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'})
+ if(reopen){
+  stage.removeAttribute('aria-hidden')
+  const appeal=document.createElement('button')
+  appeal.className='audit'
+  appeal.textContent='Appeal · Reopen '+title
+  appeal.onclick=()=>{cancelArt();reopen()}
+  q('.audit').replaceWith(appeal)
+  notice.textContent+=' Appeal to reopen '+title+'.'
+ }
  if(!still.matches){
  tl.from(q('.surveyor'),{y:44,opacity:0,rotation:-3,duration:.29},.05)
  .from(q('.measuring'),{scaleX:0,duration:.64},.3)
@@ -110,10 +120,10 @@ export function investigate(rect:DOMRect,preview=false){
  .from(q('.supervisor'),{x:70,opacity:0,duration:.32},2.4)
  .to(q('.supervisor'),{rotation:main.clientWidth<600?-5:-11,duration:.42},2.8)
  .from(q('.supervisor span'),{scale:0,duration:.15},3)
- .from(q('.audit'),{clipPath:'inset(0 100% 0 0)',duration:.4},3.12)
+ .from(q('.audit'),{clipPath:'inset(0 100% 0 0)',duration:.4},reopen ? .35 : 3.12)
  .to(q('.surveyor'),{rotation:main.clientWidth<600?-2:-8,duration:.3},3.3)
  }
- retire(5.9)
+ retire(reopen?9:5.9)
 }
 
 function reach(x:number,y:number){

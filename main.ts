@@ -1,3 +1,4 @@
+import {clearMinistry,clearSpy,compress,leaveOverlap,overlap,unpack} from './ministry'
 import {residents} from './residents'
 import {driveWindow,operations,type Operation} from './drive'
 import {connect,manager,interrupted,dismiss} from './mischief'
@@ -72,11 +73,11 @@ function discard(id:Exhibit){
  bin.add(id)
  contents()
 }
-function releaseWave(){settle(()=>discard('boat'))}
+function releaseWave(){leaveOverlap();settle(()=>discard('boat'))}
 
 function openApp(i:number){
  const old=document.getElementById('a'+i)
- if(old){old.hidden=false;old.style.zIndex=String(++z);return}
+ if(old){unpack(old);old.style.zIndex=String(++z);return}
  const glyph=icon(i===6?0:i)
  const w=document.createElement('article'),task=document.createElement('button')
  w.id='a'+i;w.className='raised';w.style.zIndex=String(++z)
@@ -85,26 +86,38 @@ function openApp(i:number){
  if(i!==5 && innerWidth>700&&innerHeight>=450){w.style.left=(innerWidth-w.offsetWidth)*(.28+i*.1)+'px';w.style.top=(innerHeight-w.offsetHeight)*(.22+i*.09)+'px'}
  task.onclick=()=>{
  if(film)return
- w.hidden=!w.hidden&&+w.style.zIndex===z
+ clearSpy()
+ if(w.hidden||+w.style.zIndex===z)compress(w,task,!w.hidden)
  w.style.zIndex=String(++z)
  ordinary()
  }
- w.onpointerdown=()=>{w.style.zIndex=String(++z)}
+ w.onpointerdown=()=>{clearSpy();w.style.zIndex=String(++z)}
  const bar=w.querySelector('header')!
  const [min,max,close]=bar.querySelectorAll('button')
- min.onclick=()=>{w.hidden=true;ordinary()}
+ min.onclick=()=>{clearSpy();compress(w,task,true);task.focus();ordinary()}
  max.onclick=()=>{w.classList.toggle('max');ordinary()}
  close.onclick=()=>{
  const rect=w.getBoundingClientRect()
  w.remove();task.remove()
- if(!film)investigate(rect)
+ clearSpy()
+ if(!film)investigate(rect,false,labels[i],()=>{
+  if(document.getElementById(w.id)){openApp(i);return}
+  desktop.append(w);tasks.append(task)
+  w.style.zIndex=String(++z)
+  if(i===1)pets.update()
+  if(i===3)contents()
+  bar.focus()
+ })
  }
  bar.tabIndex=0
  bar.ariaLabel=labels[i]+' title bar. Arrow keys move the window.'
  function move(x:number,y:number,delta:number){
  w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,x))+'px'
  w.style.top=Math.max(0,Math.min(canvas.clientHeight-w.offsetHeight,y))+'px'
- tide(delta,w.getBoundingClientRect())
+ const rect=w.getBoundingClientRect()
+ if(overlap(w,rect)){
+  if(canvas.querySelector('.act-tide'))cancelArt()
+ }else tide(delta,rect)
  }
  bar.onkeydown=e=>{
  if(e.target!==bar||!e.key.startsWith('Arrow')||w.classList.contains('max'))return
@@ -129,7 +142,7 @@ function openApp(i:number){
 const timers:number[]=[]
 function later(fn:()=>void,ms:number){timers.push(window.setTimeout(fn,ms))}
 function reset(){
- dismiss();fresh();pets.reset();menu.hidden=true
+ clearMinistry();dismiss();fresh();pets.reset();menu.hidden=true
  bin.clear();bin.add('banana')
  timers.splice(0).forEach(clearTimeout);clearArt();film=false
  document.body.classList.remove('playing')
@@ -216,6 +229,7 @@ document.addEventListener('pointermove',e=>{
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
+ clearMinistry()
  menu.hidden=true
  if(film)reset()
  else cancelArt()
@@ -252,6 +266,7 @@ if(mode==='review'){
 }
 
 window.addEventListener('resize',()=>{
+ clearMinistry()
  // The responsive exhibition owns the only remaining copy of an emptied bin.
  if(!canvas.querySelector('.act-gallery'))cancelArt()
  for(const w of desktop.querySelectorAll<HTMLElement>('article')){
