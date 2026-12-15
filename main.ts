@@ -1,4 +1,5 @@
 import {newSession,session} from './collection'
+import {movie,project} from './movie'
 import {finalExhibition} from './finale'
 import {clearMinistry,clearSpy,compress,leaveOverlap,overlap,unpack} from './ministry'
 import {residents} from './residents'
@@ -20,6 +21,7 @@ canvas.addEventListener('keydown',e=>{
 })
 const mode=new URLSearchParams(location.search).get('preview')
 const legacy=mode==='legacy'
+const projecting=mode==='cinema'&&window.parent!==window
 const managerLink=legacy?'<button data-do="manager">'+icon(5)+'Task Manager</button>':''
 const button=(i:number)=>`<button data-app="${i}">${icon(i===6?0:i)}${labels[i]}</button>`
 $('nav').innerHTML=[0,1,2,3].map(button).join('')
@@ -39,7 +41,7 @@ audioCues(tone)
 const sound=$('#sound')
 sound.innerHTML=icon(6)
 function clock(){
- $('time').textContent=film?'12:00 PM':new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
+ $('time').textContent=film||projecting?'12:00 PM':new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
 }
 clock();setInterval(clock,1000)
 const cover=`<div class="poster inset">
@@ -163,7 +165,7 @@ function show(n:number){
  scene(n,seed,film);tone([310,620,740,260,390,155][n],.5)
  for(let j=1;j<=3;j++)later(()=>tone(195*2**((j+n)%4/2),.24),j*340)
 }
-function movie(){
+function legacyMovie(){
  reset();film=true;seed=2;clock();document.body.classList.add('playing')
  openApp(5);desktop.inert=true
  tasks.innerHTML='<button data-do="reset">■ &nbsp; Stop Movie</button>'
@@ -187,7 +189,7 @@ document.addEventListener('click',e=>{
   ordinary()
   return
  }
- audio??=new AudioContext();void audio.resume()
+ if(!projecting){audio??=new AudioContext();void audio.resume()}
  if(b===sound){muted=!muted;sound.classList.toggle('off',muted);sound.ariaLabel=muted?'Enable sound':'Mute sound';tone();return}
  tone(800,.08)
  if(b.dataset.do==='reset'){reset();return}
@@ -226,7 +228,11 @@ document.addEventListener('click',e=>{
  }
  if(b.dataset.app){
  const i=+b.dataset.app
- if(i===4){movie();return}
+ if(i===4){
+  if(legacy)legacyMovie()
+  else if(!projecting)movie(b)
+  return
+ }
  if(i!==5){document.getElementById('a5')?.setAttribute('hidden','')}
  openApp(i)
  ordinary()
@@ -241,6 +247,7 @@ document.addEventListener('pointermove',e=>{
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
+ if(document.querySelector('#cinema'))return
  clearMinistry()
  menu.hidden=true
  if(film)reset()
@@ -248,6 +255,7 @@ document.addEventListener('keydown',e=>{
  }
 })
 reset()
+if(projecting)window.addEventListener('load',()=>project(pets.escapeFish),{once:true})
 
 // Review shortcuts invoke the same compositions as the actual desktop.
 if(mode==='review'){
@@ -280,7 +288,7 @@ if(mode==='review'){
 window.addEventListener('resize',()=>{
  clearMinistry()
  // The responsive exhibition owns the only remaining copy of an emptied bin.
- if(!canvas.querySelector('.act-gallery'))cancelArt()
+ if(!projecting&&!canvas.querySelector('.act-gallery'))cancelArt()
  for(const w of desktop.querySelectorAll<HTMLElement>('article')){
  if(!w.style.left)continue
  const width=Math.min(w.id==='a5'?650:460,innerWidth*.96)

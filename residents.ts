@@ -15,6 +15,18 @@ export function residents(main:HTMLElement,discard:(id:Resident)=>void){
  status.role='status'
  main.append(status)
  let escaped=false
+ function escapeFish(x:number,y:number){
+  const el=live.get('fish')
+  if(!el||escaped)return false
+  escaped=true
+  session.escaped=true
+  session.remember('fish')
+  dock(el,'fish')
+  animate(el,x-el.offsetLeft,y-el.offsetTop)
+  el.querySelector('span')!.textContent='Nice try.'
+  status.textContent='Gerald escaped. Try again.'
+  return true
+ }
  function place(el:HTMLElement,x:number,y:number){
   el.style.left=clamp(x,main.clientWidth-el.offsetWidth)+'px'
   el.style.top=clamp(y,main.clientHeight-el.offsetHeight)+'px'
@@ -115,15 +127,7 @@ export function residents(main:HTMLElement,discard:(id:Resident)=>void){
     if(!moved)return
     const target=document.elementsFromPoint(p.clientX,p.clientY).find(n=>!el.contains(n))
     if(target?.closest('nav [data-app="3"],#a3')){
-     if(id==='fish'&&!escaped){
-      escaped=true
-      session.escaped=true
-      session.remember('fish')
-      dock(el,id)
-      animate(el,p.clientX-el.offsetLeft,p.clientY-el.offsetTop)
-      el.querySelector('span')!.textContent='Nice try.'
-      status.textContent='Gerald escaped. Try again.'
-     }else remove()
+     if(id!=='fish'||!escapeFish(p.clientX,p.clientY))remove()
     }else if(target?.closest('.resident')){
      play()
      dock(el,id)
@@ -134,7 +138,7 @@ export function residents(main:HTMLElement,discard:(id:Resident)=>void){
   }
  }
  window.addEventListener('resize',()=>live.forEach(dock))
- return {release,update,reset(){
+ return {release,update,escapeFish,reset(){
   live.forEach(el=>el.remove())
   live.clear()
   escaped=false

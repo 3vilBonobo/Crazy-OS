@@ -8,6 +8,7 @@ A desktop has developed taste. A system error grows a marble head, a folder look
 
 Run locally to try the latest changes. The GitHub Pages link above follows the last published build.
 
+- Start → Play Movie runs a 35-second silent demonstration in a separate desktop. Follow Gerald, a witness behind the blinds and a missing banana slice into the final exhibition. Stop Movie or Escape returns to your own desktop. The same sequence plays with shorter transitions when reduced motion is enabled.
 - Start → Shut Down opens an optional exhibition at any time. The most recent subject takes the plinth. Earlier subjects, drive tools, inspections and Gerald's escape change the print. Return to Desktop or Escape keeps the session. Restart clears it. History stays in memory and excludes document text.
 
 - Open My Computer → Drive (B:) for the fictional hardware utilities. Choose Benchmark to run the inspection. Hover over the fruit or adjust the lens slider. In Defragment, send the spare slice to the bin. In Capacity, press the oversized banana. Empty the bin to exhibit Sector No. 5. Local Disk (C:) still opens My Documents.
@@ -22,7 +23,7 @@ Run locally to try the latest changes. The GitHub Pages link above follows the l
 
 Window inspections are occasional. Explicit drive utilities and multi-item shows stay open until dismissed. Use Escape or × to dismiss art. Start → Restart clears the desktop.
 
-Append `?preview=review` to replay the seven pieces directly. Repeated presses of Gallery cycle through all five exhibits. Each button starts with a clean desktop and keeps the final frame available until dismissed. Use `?preview=legacy` for the previous 32 dialogs via Start → Task Manager. The old poster and film remain accessible through Start. They have not been redesigned in this milestone.
+Append `?preview=review` to replay the seven pieces directly. Repeated presses of Gallery cycle through all five exhibits. Each button starts with a clean desktop and keeps the final frame available until dismissed. Use `?preview=legacy` for the previous 32 dialogs via Start → Task Manager and the original movie via Start → Play Movie.
 
 ## Local development
 
