@@ -1,3 +1,4 @@
+import {attitude} from './brat'
 import {newSession,session} from './collection'
 import {movie,project} from './movie'
 import {finalExhibition} from './finale'
@@ -17,7 +18,10 @@ const canvas=$('main')
 canvas.tabIndex=0
 canvas.ariaLabel='Desktop. Press Enter here to summon the pointer artwork.'
 canvas.addEventListener('keydown',e=>{
- if(e.target===canvas&&e.key==='Enter'&&!film)creation(innerWidth*.45,innerHeight*.42)
+ if(e.target===canvas&&e.key==='Enter'&&!film){
+  if(brat)brat.comic('desktop')
+  else creation(innerWidth*.45,innerHeight*.42)
+ }
 })
 const mode=new URLSearchParams(location.search).get('preview')
 const legacy=mode==='legacy'
@@ -27,6 +31,8 @@ const button=(i:number)=>`<button data-app="${i}">${icon(i===6?0:i)}${labels[i]}
 $('nav').innerHTML=[0,1,2,3].map(button).join('')
 menu.innerHTML=[5,4,0,1,2,3].map(button).join('')+'<hr>'+managerLink+'<button data-do="shutdown">Shut Down...</button><button data-do="reset">Restart...</button>'
 let z=1,film=false,muted=false
+const brat=mode===null||mode==='brat'?attitude():undefined
+if(brat)canvas.ariaLabel='Desktop. Press Enter for a reaction.'
 let audio:AudioContext|undefined
 function tone(f=520,d=.13){
  if(muted||!audio)return
@@ -41,6 +47,7 @@ audioCues(tone)
 const sound=$('#sound')
 sound.innerHTML=icon(6)
 function clock(){
+ if(brat?.clockBusy())return
  $('time').textContent=film||projecting?'12:00 PM':new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
 }
 clock();setInterval(clock,1000)
@@ -94,7 +101,7 @@ function releaseWave(){leaveOverlap();settle(()=>discard('boat'))}
 
 function openApp(i:number){
  const old=document.getElementById('a'+i)
- if(old){unpack(old);old.style.zIndex=String(++z);return}
+ if(old){unpack(old);old.style.zIndex=String(++z);brat?.opened(i,old);return}
  const glyph=icon(i===6?0:i)
  const w=document.createElement('article'),task=document.createElement('button')
  w.id='a'+i;w.className='raised';w.style.zIndex=String(++z)
@@ -111,12 +118,13 @@ function openApp(i:number){
  w.onpointerdown=()=>{clearSpy();w.style.zIndex=String(++z)}
  const bar=w.querySelector('header')!
  const [min,max,close]=bar.querySelectorAll('button')
- min.onclick=()=>{clearSpy();compress(w,task,true);task.focus()}
- max.onclick=()=>{w.classList.toggle('max')}
+ min.onclick=()=>{clearSpy();compress(w,task,true);task.focus();brat?.minimize(task)}
+ max.onclick=()=>{w.classList.toggle('max');brat?.beauty(w)}
  close.onclick=()=>{
  const rect=w.getBoundingClientRect()
  w.remove();task.remove()
  clearSpy()
+ if(brat){brat.closed(rect);return}
  // Inspect an actual vacancy, never a window just uncovered by closing another.
  const exposed=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)
  if(!film&&!exposed?.closest('article'))investigate(rect,false,labels[i],()=>{
@@ -137,6 +145,7 @@ function openApp(i:number){
  w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,x))+'px'
  w.style.top=Math.max(0,Math.min(canvas.clientHeight-w.offsetHeight,y))+'px'
  const rect=w.getBoundingClientRect()
+ if(brat)return
  if(gesture!=='wave'&&overlap(w,rect)){
   gesture='spy'
  }else if(gesture!=='spy'&&tide(delta,rect,false,i,labels[i]))gesture='wave'
@@ -161,12 +170,18 @@ function openApp(i:number){
  if(!moved&&Math.hypot(p.clientX-e.clientX,p.clientY-e.clientY)>6)moved=true
  if(moved)move(p.clientX-dx,p.clientY-dy,p.clientX-e.clientX)
  }
- bar.onlostpointercapture=()=>{bar.onpointermove=null;releaseWave()}
+ bar.onlostpointercapture=()=>{
+  bar.onpointermove=null
+  if(brat){if(moved)brat.comic('drag')}
+  else releaseWave()
  }
+ }
+ brat?.opened(i,w)
 }
 const timers:number[]=[]
 function later(fn:()=>void,ms:number){timers.push(window.setTimeout(fn,ms))}
 function reset(){
+ brat?.reset()
  Object.assign(session,newSession())
  clearMinistry();dismiss();fresh();pets.reset();menu.hidden=true
  bin.clear();bin.add('banana')
@@ -195,6 +210,7 @@ function legacyMovie(){
 // An explicit desktop action owns the next frame, including keyboard activation.
 function takeFocus(e:Event){
  const el=e.target as Element
+ if(brat&&e.type==='pointerdown'&&!el.closest('.mischief'))brat.clear()
  if(e.type==='click'&&el.closest('header')&&!el.closest('button'))return
  if(!el.closest('nav,article,.resident,#souvenir,aside [data-app]'))return
  if(!el.closest('header'))clearSpy()
@@ -206,8 +222,10 @@ document.addEventListener('click',e=>{
  const b=(e.target as Element).closest('button')
  const menuWasOpen=!menu.hidden
  menu.hidden=b?.id==='start'?!menu.hidden:true
+ brat?.menu(!menu.hidden)
  if(!b){
   if(e.target===canvas&&!menuWasOpen&&!film&&!interrupted()){
+   if(brat){brat.comic('desktop');return}
    clearSpy()
    if(!cancelArt())creation(e.clientX,e.clientY)
   }
@@ -217,15 +235,17 @@ document.addEventListener('click',e=>{
  if(id==='fish'||id==='flower'){
   cancelArt()
   pets.release(id,b)
+  if(brat&&id==='fish')brat.fish()
   if(bin.delete(id))contents()
   return
  }
  if(!projecting){audio??=new AudioContext();void audio.resume()}
- if(b===sound){muted=!muted;sound.classList.toggle('off',muted);sound.ariaLabel=muted?'Enable sound':'Mute sound';tone();return}
+ if(b===sound){muted=!muted;sound.classList.toggle('off',muted);sound.ariaLabel=muted?'Enable sound':'Mute sound';tone();brat?.sound(sound,muted);return}
  tone(800,.08)
  if(b.dataset.do==='reset'){reset();return}
  if(film)return
  if(b.dataset.do==='shutdown'){
+  if(brat){brat.comic('shutdown');return}
   clearMinistry()
   cancelArt()
   finalExhibition(reset)
@@ -233,6 +253,7 @@ document.addEventListener('click',e=>{
  }
  if(b.dataset.do==='manager'&&legacy){cancelArt();manager();return}
  if(b.id==='clock'){
+ if(brat){brat.time();return}
  const t=$('time')
  t.textContent=new Date().toLocaleDateString()
  return
@@ -251,7 +272,8 @@ document.addEventListener('click',e=>{
  if(!latest)return
  bin.clear();contents()
  b.closest('article')?.querySelector('header')?.focus()
- exhibit(latest,collection)
+ if(brat)brat.spill(collection)
+ else exhibit(latest,collection)
  return
  }
  return
@@ -277,6 +299,8 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
  if(document.querySelector('#cinema'))return
+ brat?.escape()
+ brat?.menu(false)
  clearMinistry()
  menu.hidden=true
  if(film)reset()

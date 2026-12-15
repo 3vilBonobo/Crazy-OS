@@ -201,25 +201,32 @@ controls.className='responses'
 const list=document.createElement('div')
 list.className='processes'
 dialog.append(title,plate,msg,controls,list)
-const close=()=>dialog.close()
+const close=()=>{dialog.close();dialog.classList.remove('comic')}
 let beep:(f:number,d?:number)=>void=()=>{}
 export function connect(fn:typeof beep){beep=fn}
 export const interrupted=()=>dialog.open
 export function dismiss(){if(dialog.open)close()}
 dialog.onclick=e=>e.stopPropagation()
-dialog.onkeydown=e=>e.stopPropagation()
+dialog.onkeydown=e=>{
+ e.stopPropagation()
+ if(e.key==='Escape'&&dialog.classList.contains('comic'))close()
+}
 function button(parent:HTMLElement,label:string,fn:()=>void){
  const b=document.createElement('button')
  b.textContent=label;b.onclick=fn;parent.append(b)
  return b
 }
-function frame(name:string,manager:boolean){
+function frame(name:string,manager:boolean,comic=false){
+ dialog.classList.toggle('comic',comic)
  title.innerHTML=icon(5)+name
  button(title,'×',close).ariaLabel='Close'
  list.hidden=!manager
  plate.hidden=manager
  list.replaceChildren();controls.replaceChildren()
- if(!dialog.open)dialog.showModal()
+ if(!dialog.open){
+  if(comic)dialog.show()
+  else dialog.showModal()
+ }
 }
 export function manager(selected=-1){
  frame('Task Manager',true)
@@ -230,10 +237,10 @@ export function manager(selected=-1){
  })
  button(controls,'Back to work',close)
 }
-export function play(id:number,fromList=false){
+export function play(id:number,fromList=false,comic=false,answeredAction?:(id:number)=>void){
  deck.remember(id)
  const [name,prompt,action,result,draw]=tricks[id]
- frame(name+'.exe',false)
+ frame(name+'.exe',false,comic)
  msg.textContent=prompt
  plate.style.backgroundColor=colors[id%colors.length]
  plate.replaceChildren()
@@ -247,11 +254,12 @@ export function play(id:number,fromList=false){
  plate.replaceChildren()
  plate.style.backgroundColor=colors[(id+3)%colors.length]
  draw(true);msg.textContent=result
+ answeredAction?.(id)
  beep(340+id*17,.38)
  controls.replaceChildren()
  if(fromList)button(controls,'Task Manager',()=>manager(id)).focus()
  else button(controls,'Fine.',close).focus()
- button(controls,'Make it worse',()=>play((id+1)%tricks.length,fromList))
+ if(!comic)button(controls,'Make it worse',()=>play((id+1)%tricks.length,fromList))
  }
  button(controls,action,finish).focus()
  button(controls,fromList?'Task Manager':'Absolutely not',fromList?()=>manager(id):close)
