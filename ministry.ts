@@ -64,7 +64,8 @@ export function clearMinistry(){
 export function leaveOverlap(){
  if(!spy)return
  spy.classList.add('caught')
- timer=window.setTimeout(clearSpy,2100)
+ clearTimeout(timer)
+ timer=window.setTimeout(clearSpy,1750)
 }
 
 // Keep the cutout inside the shared client area, below both title bars.

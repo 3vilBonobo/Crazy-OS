@@ -38,7 +38,7 @@ export function printDrive(op:Operation) {
  const sorting=`<div class="sector-list">${Array.from({length:10},(_,i)=>`<span>${String(i+1).padStart(2,'0')}</span>`).join('')}</div>
  <div class="slices">${sections}</div>
  <img class="thief" alt="" src="./hand.webp">
- <button class="reclaim">Send spare slice to Recycle Bin</button>`
+ <button class="reclaim"><img alt="" src="./plates/slice.webp">Send spare slice to Recycle Bin</button>`
  const storage=`<div class="giant-level inset"><span></span></div>
  <div class="strain">101%</div>
  <button class="bulge" aria-label="Remove some of the banana">${fruit}</button>`
@@ -54,7 +54,7 @@ export function operate(op:Operation,root:HTMLElement,tl:gsap.core.Timeline,stil
  const get=(s:string)=>root.querySelector<HTMLElement>(s)!
  const report=get('.drive-report')
  const control=get('input,button')
- control.focus({preventScroll:true})
+ if(op!=='Defragment'||still)control.focus({preventScroll:true})
  if(op==='Benchmark'){
   const input=control as HTMLInputElement
   const lens=get('.lens')
@@ -86,6 +86,9 @@ export function operate(op:Operation,root:HTMLElement,tl:gsap.core.Timeline,stil
   const spare=slices[4]
   const sector=get('.sector-list span:nth-child(5)')
   if(!still){
+   control.hidden=true
+   const exit=document.getElementById('dismiss-art')
+   exit?.focus({preventScroll:true})
    tl.to(slices,{xPercent:i=>(i-4.5)*4,yPercent:i=>i%2?-13:13,duration:.52,stagger:.046},.25)
     .to(slices,{xPercent:i=>((i*3)%10-i)*10,yPercent:i=>i%2?7:-7,duration:.6,ease:'steps(6)'},1.22)
     .to(slices,{xPercent:0,yPercent:0,duration:.72,stagger:.04},1.97)
@@ -95,13 +98,18 @@ export function operate(op:Operation,root:HTMLElement,tl:gsap.core.Timeline,stil
     .to(sector,{opacity:.22,duration:.15},3.9)
     .from(report,{opacity:0,duration:.2},4.18)
     .call(()=>tone(150,.3),[],4.15)
+    .call(()=>{
+     control.hidden=false
+     if(document.activeElement===exit)control.focus({preventScroll:true})
+    },[],4.32)
+    .from(control,{opacity:0,duration:.18},4.32)
+    .from(get('.reclaim img'),{x:'55vw',rotation:210,duration:.38,ease:'back.out'},4.26)
   }else{
    spare.hidden=true
    sector.style.opacity='.22'
    get('.thief').hidden=true
   }
   control.onclick=()=>{
-   if(!still&&tl.time()<4.4)tl.seek(4.4)
    discard()
    control.textContent='Slice 05 sent to Recycle Bin'
    control.ariaDisabled='true'

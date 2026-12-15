@@ -18,3 +18,9 @@
 
 .resident .portrait:focus-visible{outline:2px dotted navy}
 #a1 [data-resident] small{font-size:11px;color:navy}
+nav [data-app="3"]{position:relative}
+.bin-peek{position:absolute;pointer-events:none;top:3%;left:51%;width:32px;height:29px;object-fit:contain;rotate:18deg;filter:drop-shadow(1px 2px 0 #1118)}
+@media(prefers-reduced-motion:no-preference){
+ .bin-peek{animation:bin-peek .36s .25s backwards}
+ @keyframes bin-peek{from{scale:0;translate:-8px 12px}70%{scale:1.16;rotate:30deg}}
+}

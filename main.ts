@@ -6,7 +6,7 @@ import {residents} from './residents'
 import {driveWindow,operations,type Operation} from './drive'
 import {connect,manager,interrupted,dismiss} from './mischief'
 import {filename,source,works,type Exhibit} from './gallery'
-import {audioCues,drive,exhibit,cancelArt,creation,fresh,investigate,ordinary,pointer,settle,tide} from './interventions'
+import {audioCues,drive,exhibit,cancelArt,creation,fresh,investigate,pointer,settle,tide} from './interventions'
 import {icon} from './icons'
 import {scene,clearArt} from './scenes'
 
@@ -58,7 +58,18 @@ const content=[
  '<div class="folder"><button data-do="next">'+icon(3)+'Empty Recycle Bin</button></div>','',cover,driveWindow]
 const pets=residents(canvas,discard)
 const bin=new Set<Exhibit>(['banana'])
+const binButton=$('nav [data-app="3"]')
 function contents(){
+ const latest=[...bin].at(-1)
+ const visible=latest&&session.discarded.has(latest)
+ const peek=binButton.querySelector<HTMLImageElement>('.bin-peek')
+ if(visible){
+  if(peek?.dataset.item!==latest){
+   peek?.remove()
+   binButton.insertAdjacentHTML('beforeend',`<img class="bin-peek" data-item="${latest}" src="${source(latest)}" alt="">`)
+  }
+ }else peek?.remove()
+ binButton.title=visible?'Last discarded · '+filename(latest):'Recycle Bin'
  const folder=document.querySelector<HTMLElement>('#a3 .folder')
  if(!folder)return
  const empty=folder.querySelector('button')!
@@ -93,21 +104,24 @@ function openApp(i:number){
  task.onclick=()=>{
  if(film)return
  clearSpy()
- if(w.hidden||+w.style.zIndex===z)compress(w,task,!w.hidden)
+ const revealing=cancelArt()
+ if(w.hidden||(!revealing&&+w.style.zIndex===z))compress(w,task,!w.hidden)
  w.style.zIndex=String(++z)
- ordinary()
  }
  w.onpointerdown=()=>{clearSpy();w.style.zIndex=String(++z)}
  const bar=w.querySelector('header')!
  const [min,max,close]=bar.querySelectorAll('button')
- min.onclick=()=>{clearSpy();compress(w,task,true);task.focus();ordinary()}
- max.onclick=()=>{w.classList.toggle('max');ordinary()}
+ min.onclick=()=>{clearSpy();compress(w,task,true);task.focus()}
+ max.onclick=()=>{w.classList.toggle('max')}
  close.onclick=()=>{
  const rect=w.getBoundingClientRect()
  w.remove();task.remove()
  clearSpy()
- if(!film)investigate(rect,false,labels[i],()=>{
+ // Inspect an actual vacancy, never a window just uncovered by closing another.
+ const exposed=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)
+ if(!film&&!exposed?.closest('article'))investigate(rect,false,labels[i],()=>{
   session.appeals++
+  session.appealedWindow=labels[i]
   if(document.getElementById(w.id)){openApp(i);return}
   desktop.append(w);tasks.append(task)
   w.style.zIndex=String(++z)
@@ -117,30 +131,34 @@ function openApp(i:number){
  })
  }
  bar.tabIndex=0
- bar.ariaLabel=labels[i]+' title bar. Arrow keys move the window.'
+ bar.ariaLabel=labels[i]+' title bar. Arrow keys move the window. Shift and a sideways arrow pulls the wave.'
+ let gesture:'spy'|'wave'|undefined
  function move(x:number,y:number,delta:number){
  w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,x))+'px'
  w.style.top=Math.max(0,Math.min(canvas.clientHeight-w.offsetHeight,y))+'px'
  const rect=w.getBoundingClientRect()
- if(overlap(w,rect)){
-  if(canvas.querySelector('.act-tide'))cancelArt()
- }else tide(delta,rect)
+ if(gesture!=='wave'&&overlap(w,rect)){
+  gesture='spy'
+ }else if(gesture!=='spy'&&tide(delta,rect,false,i,labels[i]))gesture='wave'
  }
  bar.onkeydown=e=>{
  if(e.target!==bar||!e.key.startsWith('Arrow')||w.classList.contains('max'))return
  e.preventDefault()
- ordinary()
+ cancelArt()
+ gesture=undefined
  const dx=e.key==='ArrowRight'?80:e.key==='ArrowLeft'?-80:0
- move(w.offsetLeft+dx,w.offsetTop+(e.key==='ArrowUp'?-30:e.key==='ArrowDown'?30:0),dx)
+ move(w.offsetLeft+dx,w.offsetTop+(e.key==='ArrowUp'?-30:e.key==='ArrowDown'?30:0),e.shiftKey?dx*3:dx)
  releaseWave()
  }
  bar.onpointerdown=e=>{
  if((e.target as Element).closest('button')||w.classList.contains('max'))return
+ gesture=undefined
  bar.setPointerCapture(e.pointerId)
- const dx=e.clientX-w.offsetLeft,dy=e.clientY-w.offsetTop
+ const start=w.getBoundingClientRect()
+ const dx=e.clientX-start.left,dy=e.clientY-start.top
  let moved=false
  bar.onpointermove=p=>{
- if(!moved&&Math.hypot(p.clientX-e.clientX,p.clientY-e.clientY)>6){ordinary();moved=true}
+ if(!moved&&Math.hypot(p.clientX-e.clientX,p.clientY-e.clientY)>6)moved=true
  if(moved)move(p.clientX-dx,p.clientY-dy,p.clientX-e.clientX)
  }
  bar.onlostpointercapture=()=>{bar.onpointermove=null;releaseWave()}
@@ -152,6 +170,7 @@ function reset(){
  Object.assign(session,newSession())
  clearMinistry();dismiss();fresh();pets.reset();menu.hidden=true
  bin.clear();bin.add('banana')
+ contents()
  timers.splice(0).forEach(clearTimeout);clearArt();film=false
  document.body.classList.remove('playing')
  desktop.inert=false;tasks.replaceChildren();desktop.replaceChildren();clock()
@@ -173,12 +192,25 @@ function legacyMovie(){
  ;[2500,6800,11000,15600,20700,26000].forEach((time,i)=>later(()=>show(i),time))
  later(reboot,33400)
 }
+// An explicit desktop action owns the next frame, including keyboard activation.
+function takeFocus(e:Event){
+ const el=e.target as Element
+ if(e.type==='click'&&el.closest('header')&&!el.closest('button'))return
+ if(!el.closest('nav,article,.resident,#souvenir,aside [data-app]'))return
+ if(!el.closest('header'))clearSpy()
+ if(canvas.querySelector('#intervention[class*="act-"]'))cancelArt()
+}
+document.addEventListener('pointerdown',takeFocus,true)
+document.addEventListener('click',takeFocus,true)
 document.addEventListener('click',e=>{
  const b=(e.target as Element).closest('button')
  const menuWasOpen=!menu.hidden
  menu.hidden=b?.id==='start'?!menu.hidden:true
  if(!b){
-  if(e.target===canvas&&!menuWasOpen&&!film&&!interrupted())creation(e.clientX,e.clientY)
+  if(e.target===canvas&&!menuWasOpen&&!film&&!interrupted()){
+   clearSpy()
+   if(!cancelArt())creation(e.clientX,e.clientY)
+  }
   return
  }
  const id=b.dataset.resident
@@ -186,7 +218,6 @@ document.addEventListener('click',e=>{
   cancelArt()
   pets.release(id,b)
   if(bin.delete(id))contents()
-  ordinary()
   return
  }
  if(!projecting){audio??=new AudioContext();void audio.resume()}
@@ -206,7 +237,7 @@ document.addEventListener('click',e=>{
  t.textContent=new Date().toLocaleDateString()
  return
  }
- if(b.dataset.do==='explore'){$('#a5').hidden=true;openApp(0);ordinary();return}
+ if(b.dataset.do==='explore'){$('#a5').hidden=true;openApp(0);return}
  if(b.dataset.drive){
  drive(b.dataset.drive as Operation,(b.querySelector('.drive-level')??b).getBoundingClientRect(),()=>discard('slice'))
  return
@@ -223,7 +254,6 @@ document.addEventListener('click',e=>{
  exhibit(latest,collection)
  return
  }
- ordinary()
  return
  }
  if(b.dataset.app){
@@ -235,7 +265,6 @@ document.addEventListener('click',e=>{
  }
  if(i!==5){document.getElementById('a5')?.setAttribute('hidden','')}
  openApp(i)
- ordinary()
 
  }
 })
@@ -288,7 +317,7 @@ if(mode==='review'){
 window.addEventListener('resize',()=>{
  clearMinistry()
  // The responsive exhibition owns the only remaining copy of an emptied bin.
- if(!projecting&&!canvas.querySelector('.act-gallery'))cancelArt()
+ if(!projecting&&!canvas.querySelector('.act-gallery,.act-drive'))cancelArt()
  for(const w of desktop.querySelectorAll<HTMLElement>('article')){
  if(!w.style.left)continue
  const width=Math.min(w.id==='a5'?650:460,innerWidth*.96)

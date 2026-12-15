@@ -1,7 +1,8 @@
 import {session} from './collection'
+import './gallery.css'
 import gsap from 'gsap'
 import {operate,printDrive,descriptions,type Operation} from './drive'
-import {gallery,type Exhibit} from './gallery'
+import {fingerprint,gallery,type Exhibit} from './gallery'
 import {icon} from './icons'
 import './interventions.css'
 
@@ -30,10 +31,10 @@ let acquisition=0
 let restoreFocus:HTMLElement|null=null
 let current:Kind|undefined
 let tl=gsap.timeline()
-let count=0, cooldown=0
+let lastInspection=0
 let contact=false, landed=false
 let handX=0,handY=0
-let last:Kind|undefined
+
 let sound:(frequency:number,duration:number)=>void=()=>{}
 export function audioCues(fn:typeof sound){sound=fn}
 const clamp=gsap.utils.clamp
@@ -41,8 +42,9 @@ const clamp=gsap.utils.clamp
 export function cancelArt(){
  const hadArt=!!current
  const returnToControl=(current==='drive'||current==='gallery')&&(stage.contains(document.activeElement)||document.activeElement===exit)
- stage.setAttribute('aria-hidden','true')
- if(current){cooldown=performance.now()+2400;count=0}
+ if(current==='drive'||current==='gallery'){
+  document.querySelectorAll<HTMLElement>('[data-art-covered]').forEach(el=>{el.inert=false;delete el.dataset.artCovered})
+ }
  current=undefined
  exit.hidden=true
  tl.kill()
@@ -50,6 +52,7 @@ export function cancelArt(){
  stage.removeAttribute('style')
  stage.className=''
  stage.replaceChildren()
+ stage.setAttribute('aria-hidden','true')
  if(returnToControl)restoreFocus?.focus()
  restoreFocus=null
  main.classList.remove('printing')
@@ -59,16 +62,18 @@ export function cancelArt(){
 export function fresh(){
  cancelArt()
  acquisition=0
- count=0;cooldown=0;last=undefined
+ lastInspection=0
  document.querySelector('#souvenir')?.remove()
-}
-export function ordinary(){if(!current)count++}
-function eligible(kind:Kind){
- return !current&&count>=3&&performance.now()>cooldown&&(last!==kind||count>=6)
 }
 function begin(kind:Kind,html:string,description:string){
  cancelArt()
- current=last=kind
+ current=kind
+ if(kind==='drive'||kind==='gallery'){
+  restoreFocus=document.activeElement as HTMLElement
+  for(const el of main.querySelectorAll<HTMLElement>('nav,#windows,.resident')){
+   if(!el.inert){el.inert=true;el.dataset.artCovered=''}
+  }
+ }
  exit.hidden=false
  stage.className='act-'+kind
  stage.innerHTML=html
@@ -82,10 +87,11 @@ function retire(time:number){
 
 // The report measures the actual vacancy, including partially obscured windows.
 export function investigate(rect:DOMRect,preview=false,title='',reopen?:()=>void){
- ordinary()
- if(current==='closure')cancelArt()
- if(!preview&&last&&!eligible('closure'))return
- if(!preview)session.inspections++
+ if(!preview){
+  if(current||performance.now()<lastInspection)return
+  lastInspection=performance.now()+20000
+  session.inspections++
+ }
  const width=Math.min(rect.width,main.clientWidth-16)
  const height=Math.min(Math.max(174,rect.height),main.clientHeight-20)
  const x=clamp(8,main.clientWidth-width-8,rect.x)
@@ -105,10 +111,22 @@ export function investigate(rect:DOMRect,preview=false,title='',reopen?:()=>void
   stage.removeAttribute('aria-hidden')
   const appeal=document.createElement('button')
   appeal.className='audit'
+  const finding:Record<string,string>={
+   'My Computer':'The computer is still on.',
+   'My Documents':session.escaped?'One fish still at large.':'The paperwork has vanished.',
+   'Read Me.txt':'We assume you read it.',
+   'Recycle Bin':'Where do we put the bin?',
+   'Drive (B:)':session.discarded.has('slice')?'One sector short.':'Fruit left unattended.'
+  }
+  const repeat=session.appealedWindow===title
+  const report=repeat?'We just put that back.':finding[title]??'Who authorised the gap?'
+  q('.survey small').textContent='FORM X  /  '+title.toUpperCase()
   appeal.textContent='Appeal · Reopen '+title
+  if(repeat)q('.verdict').textContent='AGAIN?'
+  q('.survey small:last-of-type').textContent=report
   appeal.onclick=()=>{cancelArt();reopen()}
   q('.audit').replaceWith(appeal)
-  notice.textContent+=' Appeal to reopen '+title+'.'
+  notice.textContent+=' '+report+' Appeal to reopen '+title+'.'
  }
  if(!still.matches){
  tl.from(q('.surveyor'),{y:44,opacity:0,rotation:-3,duration:.29},.05)
@@ -125,7 +143,7 @@ export function investigate(rect:DOMRect,preview=false,title='',reopen?:()=>void
  .from(q('.audit'),{clipPath:'inset(0 100% 0 0)',duration:.4},reopen ? .35 : 3.12)
  .to(q('.surveyor'),{rotation:main.clientWidth<600?-2:-8,duration:.3},3.3)
  }
- retire(reopen?9:5.9)
+ retire(reopen?6:5.9)
 }
 
 function reach(x:number,y:number){
@@ -186,28 +204,29 @@ export function pointer(x:number,y:number){
  }
 }
 
-export function tide(dx:number,windowRect:DOMRect,preview=false){
+export function tide(dx:number,windowRect:DOMRect,preview=false,app=0,title='My Computer'){
  if(current!=='tide'){
- if(!preview&&(current||Math.abs(dx)<Math.min(65,innerWidth*.12)))return
+ if(!preview&&(current||document.querySelector('#souvenir')||Math.abs(dx)<clamp(110,200,innerWidth*.18)))return false
  landed=false
  begin('tide',`<div class="sea">
  ${plate('wave')}<div class="sunrise"></div>
  <div class="ocean-title">SEA</div>${plate('crest')}
- <div class="vessel">${plate('boat')}${icon(1)}${icon(0)}</div>
+ <div class="vessel">${plate('boat')}${icon(app===6?0:app)}</div>
  <img class="jetsam" alt="" src="./printer.webp">
- <div class="manifest">PACIFIC OCEAN　 /　LOCAL DISK</div>
- </div><div class="relocated">MOVED　✓</div>`,'The window has caught the Pacific Ocean. Drag to move the wave.')
+ <div class="manifest">${title}　→　Pacific Ocean</div>
+ </div><div class="relocated">MOVED　✓</div>`,title+' has caught the Pacific Ocean. Drag to move the wave.')
  if(!still.matches)tl.from(q('.sea'),{opacity:0,duration:.32})
  }
- if(landed)return
+ if(landed)return false
  const ratio=clamp(0,1,(windowRect.x+windowRect.width/2)/main.clientWidth)
  const pull=clamp(0,1,Math.abs(dx)/(main.clientWidth*.35))
- if(still.matches)return
+ if(still.matches)return true
  gsap.set(q('.sea'),{clipPath:'inset(0 '+((1-pull)*28)+'% 0 0)'})
  gsap.set(q('.crest'),{xPercent:(ratio-.5)*48,yPercent:14-28*pull,rotation:-10*pull})
  gsap.set(q('.vessel'),{xPercent:(ratio-.5)*110,yPercent:-46*pull,rotation:12-24*pull})
  gsap.set(q('.ocean-title'),{scale:.68+pull*.32})
  gsap.set(q('.jetsam'),{rotation:dx*.12})
+ return true
 }
 export function settle(discardBoat:()=>void){
  if(current!=='tide'||landed)return
@@ -219,8 +238,8 @@ export function settle(discardBoat:()=>void){
  tl.to(q('.sea'),{clipPath:'inset(0 0% 0 0)',opacity:1,duration:.4},0)
  .to(q('.crest'),{xPercent:0,yPercent:-3,rotation:0,duration:.9},0)
  .to(q('.ocean-title'),{scale:1,duration:.4},0)
- .to(q('.jetsam'),{rotation:-20,yPercent:-32,duration:1,repeat:2,yoyo:true},0)
- .to(x,{rotation:6,yPercent:-22,xPercent:0,duration:1.2,ease:'sine.inOut',yoyo:true,repeat:2},0)
+ .to(q('.jetsam'),{rotation:-20,yPercent:-32,duration:.56,repeat:1,yoyo:true},0)
+ .to(x,{rotation:6,yPercent:-22,xPercent:0,duration:.54,ease:'sine.inOut',yoyo:true,repeat:1},0)
  .from(q('.relocated'),{scale:3,opacity:0,duration:.22},.48)
  .from(q('.manifest'),{xPercent:110,duration:.45},.7)
  }
@@ -232,16 +251,21 @@ export function settle(discardBoat:()=>void){
  boat.ariaLabel=boat.title='Move the Pacific Ocean to the Recycle Bin'
  boat.onclick=()=>{boat.remove();discardBoat()}
  document.querySelector('.tray')!.before(boat)
- },[],3.65)
- retire(4.6)
+ if(!still.matches){
+  const to=boat.getBoundingClientRect(),from=x.getBoundingClientRect()
+  gsap.to(x,{x:to.x+to.width/2-from.x-from.width/2,y:to.y-from.y-from.height/2,scale:.1,duration:.52,ease:'power2.in'})
+  gsap.from(boat,{scale:0,duration:.22,delay:.47,ease:'back.out'})
+ }
+ },[],1.45)
+ retire(2.05)
 }
 
 export function exhibit(id:Exhibit,collection:Exhibit[]=[id]){
+ const changing=current==='gallery'
  session.remember(id)
- const work=gallery(id,++acquisition)
+ const work=gallery(id,++acquisition,session.escaped)
  begin('gallery',work.html,work.description)
  stage.removeAttribute('aria-hidden')
- restoreFocus=document.activeElement as HTMLElement
  if(collection.length>1){
   const next=document.createElement('button')
   next.className='next-work'
@@ -259,7 +283,10 @@ export function exhibit(id:Exhibit,collection:Exhibit[]=[id]){
  // The illustration sits over the desktop. Prevent clicks passing through to hidden windows.
  q('.exhibition').onclick=e=>e.stopPropagation()
  piece.focus({preventScroll:true})
- if(!still.matches){
+ if(changing&&!still.matches){
+  tl.from(q('.masterpiece img'),{xPercent:95,rotation:12,opacity:0,duration:.44})
+    .from(q('.caption'),{opacity:0,duration:.22},.18)
+ }else if(!still.matches){
   tl.from(q('.exhibition'),{clipPath:'inset(48% 49%)',duration:.46})
    .from(q('.show-title'),{yPercent:-130,duration:.52},.25)
    .from(q('.plinth'),{yPercent:180,duration:.54},.35)
@@ -271,18 +298,23 @@ export function exhibit(id:Exhibit,collection:Exhibit[]=[id]){
    .from(q('.masterpiece em'),{scale:0,duration:.24},2.1)
  }
  if(collection.length===1)retire(10)
- piece.onclick=()=>{
-  if(piece.ariaDisabled==='true')return
+ function credit(){
   piece.ariaDisabled='true'
-  // Settle the opening before adding the visitor credit, even on an early tap.
-  if(!still.matches)tl.pause().seek(2.65)
-  tl.kill()
-  tl=gsap.timeline()
+  piece.insertAdjacentHTML('beforeend',fingerprint)
   q('.caption small').textContent='ANONYMOUS　 &　 YOU'
   q('.caption span').textContent='Mixed media with one fresh fingerprint.'
   q('.masterpiece em').textContent='Joint authorship'
   q('.exhibition').classList.add('touched')
   notice.textContent=work.title+'. Anonymous and you. Mixed media with one fresh fingerprint.'
+ }
+ if(session.signed.has(id))credit()
+ piece.onclick=()=>{
+  if(piece.ariaDisabled==='true')return
+  if(!still.matches)tl.pause().seek(changing ? .44 : 2.65)
+  tl.kill()
+  tl=gsap.timeline()
+  session.signed.add(id)
+  credit()
   sound(120,.23)
   if(!still.matches){
    tl.from(q('.accuser'),{xPercent:135,duration:.34})
@@ -300,7 +332,6 @@ export function drive(op:Operation,origin:DOMRect,discard:()=>void){
  session.remember('banana')
  begin('drive',printDrive(op),descriptions[op])
  stage.removeAttribute('aria-hidden')
- restoreFocus=document.activeElement as HTMLElement
  q('.drive-art').onclick=e=>e.stopPropagation()
  operate(op,stage,tl,still.matches,origin,discard,sound)
 }

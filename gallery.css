@@ -78,3 +78,11 @@
  .caption{font-size:12px}
  .caption small{font-size:8px}
 }
+.masterpiece .ink-print,.final-picture .ink-print{position:absolute;pointer-events:none;color:#b41425;rotate:23deg;filter:drop-shadow(1px 1px #fff3cc)}
+.masterpiece .ink-print{left:32%;top:33%;width:30%;height:44%}
+.final-picture .ink-print{left:44%;top:41%;width:15%;height:18%}
+@media(prefers-reduced-motion:no-preference){
+ .ink-print{animation:ink-press .24s ease-out both}
+ .final-picture .ink-print{animation-delay:1.08s}
+ @keyframes ink-press{from{opacity:0;scale:1.8}to{opacity:1;scale:1}}
+}

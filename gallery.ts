@@ -1,5 +1,3 @@
-import './gallery.css'
-
 const catalogue = {
   banana: ['Lunch.bmp', 'The Last Banana', 'Potassium and public money.', 'Staff canteen'],
   fish: ['Aquarium.bmp', 'Still Life', 'The sitter declined to remain still.', 'Aquarium'],
@@ -12,8 +10,18 @@ export const works = Object.keys(catalogue) as Exhibit[]
 export const source = (id:Exhibit) => id==='boat'||id==='slice' ? './plates/'+id+'.webp' : './'+id+'.webp'
 export const filename = (id:Exhibit) => catalogue[id][0]
 
-export function gallery(id:Exhibit, accession:number){
- const [,title,medium,origin]=catalogue[id]
+// A fictional ink impression shared by the gallery and the final print.
+export const fingerprint=`<svg class="ink-print" aria-hidden="true" viewBox="0 0 64 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+ ${Array.from({length:7},(_,i)=>{
+  const r=4+i*4
+  return `<path d="M${32-r} 55 V37 a${r} ${r+3} 0 0 1 ${2*r} 0 q0 20 -8 ${36-i*2}" stroke-dasharray="${18+i*5} 3 ${32+i*4} 2"/>`
+ }).join('')}
+ <path d="M32 37q1 23-10 33M6 60l4 4m5-4-1 7m9-10-4 9"/>
+</svg>`
+
+export function gallery(id:Exhibit, accession:number,escaped=false){
+ const [,title,label,origin]=catalogue[id]
+ const medium=id==='fish'&&escaped?'Caught on the second attempt.':label
  const number=String(accession).padStart(3,'0')
  return {
   title,

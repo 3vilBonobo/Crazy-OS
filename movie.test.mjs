@@ -19,7 +19,8 @@ test('Gerald escapes before the overlap, and the actual spare slice reaches the 
  assert.ok(time('#a1 [data-resident="fish"]')<time('carry'))
  assert.ok(time('escape')<time('overlap'))
  assert.ok(time('overlap')<time('#a6 [data-drive="Defragment"]'))
- assert.ok(time('.reclaim')-time('#a6 [data-drive="Defragment"]')>=4400)
+ // The cursor approaches 340 ms before the click. The button finishes appearing at 4.5s.
+ assert.ok(time('.reclaim')-340-time('#a6 [data-drive="Defragment"]')>=4500)
  assert.ok(time('.reclaim')<time('#dismiss-art'))
  assert.ok(time('#dismiss-art')<time('#a3 [data-do="next"]'))
  assert.ok(time('.masterpiece')-time('#a3 [data-do="next"]')>=2100)

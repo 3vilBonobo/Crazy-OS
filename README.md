@@ -13,15 +13,15 @@ Run locally to try the latest changes. The GitHub Pages link above follows the l
 
 - Open My Computer → Drive (B:) for the fictional hardware utilities. Choose Benchmark to run the inspection. Hover over the fruit or adjust the lens slider. In Defragment, send the spare slice to the bin. In Capacity, press the oversized banana. Empty the bin to exhibit Sector No. 5. Local Disk (C:) still opens My Documents.
 
-- Close a window on a fresh desktop. The Ministry measures its vacant footprint. Appeal to reopen the same window, including any edits in Read Me.
+- Close a window that leaves open space. The Ministry occasionally measures the vacancy. Appeal to reopen the same window, including any edits in Read Me. Opening another app clears the inspection.
 - Minimize a window and restore it from its taskbar button to watch it fold down and spring back.
-- Drag one window across another or move its focused title bar with arrow keys. The shared area opens a spy's blinds. Release to catch the pigeon. A sideways drag away from other windows can still raise a wave.
+- Drag one window across another or move its focused title bar with arrow keys. The shared area opens a spy's blinds. Release to catch the pigeon.
 - Click or tap the empty desktop. Dodge the hand or let it catch you. Focus the desktop and press Enter for a keyboard alternative.
-- Drag a title bar sideways. Keep pulling, then release. Arrow keys move a focused title bar. Click the boat in the tray to send it to the Recycle Bin.
+- Give a lone window a long sideways pull, or press Shift and a sideways arrow on its title bar. Short adjustments stay quiet. The boat carries the window icon to the tray. Send it to the Recycle Bin to make room for the next wave.
 - Open My Documents → Aquarium and Garden. Gerald and Daisy stay on the desktop. Drag them together or activate either portrait to swap costumes. Arrow keys move a focused portrait. Reopen its folder to locate it.
 - Try dragging Gerald onto the Recycle Bin twice. Bin or Delete works immediately. Restore either resident from the bin or empty it to exhibit your collection, newest first. Next visits each piece. Touch an artwork to become its co-author.
 
-Window inspections are occasional. Explicit drive utilities and multi-item shows stay open until dismissed. Use Escape or × to dismiss art. Start → Restart clears the desktop.
+Drive utilities and multi-item shows stay open until dismissed. Use Escape, the × in the upper right, or a taskbar window to return to the desktop. The latest discard peeks out of the bin. Touching a gallery piece leaves an illustrated ink mark that reappears in the shutdown print, even after you browse other works. Start → Restart clears the desktop.
 
 Append `?preview=review` to replay the seven pieces directly. Repeated presses of Gallery cycle through all five exhibits. Each button starts with a clean desktop and keeps the final frame available until dismissed. Use `?preview=legacy` for the previous 32 dialogs via Start → Task Manager and the original movie via Start → Play Movie.
 

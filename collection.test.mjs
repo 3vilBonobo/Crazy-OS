@@ -1,6 +1,15 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {compose,newSession} from './collection.ts'
+import {gallery} from './gallery.ts'
+
+test('only a previously escaped Gerald gets the second-attempt gallery credit',()=>{
+ const label='Caught on the second attempt.'
+ assert.ok(!gallery('fish',1).html.includes(label))
+ assert.ok(gallery('fish',1,true).html.includes(label))
+ assert.ok(gallery('fish',1,true).description.includes(label))
+ assert.ok(!gallery('flower',2,true).html.includes(label))
+})
 
 test('immediate shutdown has a complete work and does not invent activity',()=>{
  const work=compose(newSession())
@@ -46,4 +55,16 @@ test('each utility leaves different visual evidence even after another subject a
   assert.equal(compose(s).hero,'slice')
   assert.ok(compose(s).notes)
  }
+})
+test('a touched print retains its signature after another exhibit takes the plinth',()=>{
+ const s=newSession()
+ s.remember('slice')
+ assert.equal(compose(s).signature,undefined)
+ s.signed.add('slice')
+ assert.match(compose(s).notes,/fingerprint off Sector No. 5/)
+ s.remember('flower')
+ assert.equal(compose(s).hero,'flower')
+ assert.equal(compose(s).signature,'slice')
+ assert.match(compose(s).notes,/Sector No. 5 is on loan/)
+ assert.equal(compose(newSession()).signature,undefined)
 })

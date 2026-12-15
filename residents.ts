@@ -79,6 +79,18 @@ export function residents(main:HTMLElement,discard:(id:Resident)=>void){
   status.textContent=names[id]+' is on the desktop. Drag or use arrow keys. '+face.ariaLabel+'.'
   animate(el,origin.x+origin.width/2-el.offsetLeft-el.offsetWidth/2,origin.y-el.offsetTop)
   function remove(){
+   const bin=document.querySelector<HTMLElement>('#a3:not([hidden]) header')??binIcon()
+   if(bin&&!reduced.matches&&!el.classList.contains('carried')){
+    const from=el.getBoundingClientRect(),to=bin.getBoundingClientRect()
+    const copy=face.querySelector('img')!.cloneNode() as HTMLImageElement
+    copy.alt=''
+    Object.assign(copy.style,{position:'fixed',pointerEvents:'none',objectFit:'contain',zIndex:'3',
+     left:from.x+'px',top:from.y+'px',width:from.width+'px',height:from.height+'px'})
+    main.append(copy)
+    const dx=to.x+to.width/2-from.x-from.width/2,dy=to.y+to.height/2-from.y-from.height/2
+    const flight=copy.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) rotate(110deg) scale(.08)'}],{duration:380,easing:'ease-in'})
+    flight.onfinish=()=>copy.remove()
+   }
    live.delete(id)
    el.remove()
    update()

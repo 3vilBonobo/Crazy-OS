@@ -15,7 +15,7 @@ export const cues=[
  [13800,'#a1 [aria-label="Minimize"]'],
  [14500,'#a0 [data-app="6"]'],
  [15100,'#a6 [data-drive="Defragment"]'],
- [19700,'.reclaim'],
+ [20000,'.reclaim'],
  [20500,'#dismiss-art'],
  [21100,'#start'],
  [21700,'aside [data-app="3"]'],

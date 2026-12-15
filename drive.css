@@ -30,12 +30,13 @@
 .defragment .drive-title,.capacity .drive-title{font:1000 min(24cqw,39cqh)/.85 Arial;letter-spacing:-.08em;top:15%;left:49%;translate:-50% 0}
 .slices{width:min(68cqmin,70cqw);top:47%;filter:drop-shadow(3px 4px #090e34)}
 .segment{position:absolute;inset:0}
-.sector-list{position:absolute;top:60%;left:10%;width:80%;display:flex;justify-content:space-between}
-.sector-list span{border:1px solid;padding:1cqmin .5cqmin 7cqmin}
+.sector-list{position:absolute;top:60%;left:10%;width:80%;display:flex;justify-content:space-between;z-index:1;pointer-events:none}
+.sector-list span{background:#12197c99;text-align:center;border:1px solid;padding:1cqmin .5cqmin 4cqmin}
 .sector-list span:nth-child(5){color:#fc0}
 .thief{position:absolute;width:61%;left:46%;top:53%;pointer-events:none}
 .defragment .drive-report{background:#ecff46;bottom:18%;right:50%;translate:50%;white-space:nowrap}
-.reclaim{position:absolute;bottom:8%;left:50%;translate:-50% 0;white-space:nowrap;padding:.7em 1em}
+.reclaim{position:absolute;bottom:6%;inset-inline:0;margin:auto;width:fit-content;max-width:96%;padding:5px 12px;min-height:38px;display:flex;align-items:center;gap:8px}
+.reclaim img{height:clamp(22px,4cqmin,36px);width:22px;object-fit:contain}
 .capacity{background:#ff502b;color:#101111}
 .capacity .drive-title{font-size:min(39cqw,48cqh);top:8%;color:#fff3d4}
 .giant-level{position:absolute;inset:43% 5% auto;height:20%;background:silver;padding:1cqmin;border-radius:50%;overflow:hidden}
@@ -57,7 +58,7 @@
  .benchmark .drive-report{bottom:15%;right:11%}
  .defragment .drive-title{top:23%}
  .slices{width:79cqw;top:46%}
- .sector-list{top:55%}
+ .sector-list{top:60%}
  .reclaim{bottom:16%}
  .defragment .drive-report{bottom:24%}
  .capacity .drive-title{top:21%}
@@ -68,14 +69,15 @@
  body #review button{font-size:clamp(10px,2.7vw,12px);padding:4px 1px;min-height:30px;white-space:normal}
  .benchmark .drive-report{bottom:16%;right:10%}
  .calibration{bottom:31%}
- .reclaim{bottom:15%}
+ .reclaim{bottom:12%}
 }
 @media(max-height:460px){
  body #review{right:1px;bottom:42px;width:86px;transform:none;display:flex;flex-flow:column}
  body #review button{font-size:10px;min-height:24px;padding:4px 2px}
  .drive-panel{height:min(190px,calc(100dvh - 85px))}
  .drive-report{right:16%}
- .reclaim{bottom:4%}
+ .reclaim{bottom:2%;min-height:30px;padding:3px 8px}
+ .defragment .drive-report{bottom:19%;padding:4px 6px}
  .calibration{width:34%;bottom:5%}
  .drive-heading{font-size:10px}
  .benchmark .drive-report{right:16%;bottom:8%}

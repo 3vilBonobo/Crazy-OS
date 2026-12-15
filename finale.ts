@@ -1,5 +1,6 @@
 import gsap from 'gsap'
 import {compose,session} from './collection'
+import {fingerprint} from './gallery'
 import './finale.css'
 
 const plates=new Set(['chief','boat','slice','scope','dividers','gauge','sky'])
@@ -24,13 +25,14 @@ export function finalExhibition(restart:()=>void){
    ${image(art.hero,'final-subject')}
    ${image(curator,'final-guest guest-'+curator)}
    <div class="final-stamp">${art.stamp}</div>
+   ${art.signature?fingerprint:''}
    <div class="final-proofs">${extras.map(id=>image(id,'final-proof')).join('')}</div>
   </div>
   <div class="final-label">
    <div class="final-edition">CTRL+ART+DEL　 /　 1 OF 1</div>
    <h2 id="work-title">${art.title}</h2>
    <p id="wall-text">${art.notes}</p>
-   <div class="final-credit">YOU &amp; THE OPERATING SYSTEM<br>Mixed media on borrowed time</div>
+   <div class="final-credit">YOU &amp; THE OPERATING SYSTEM<br>${art.signature?'Signed under protest':'Mixed media on borrowed time'}</div>
   </div>
  </div>
  <div class="final-controls"><button autofocus>Return to Desktop</button><button>Restart</button></div>`

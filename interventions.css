@@ -41,7 +41,7 @@
 .vessel{position:absolute;width:46vmin;left:42%;top:64%;transform-origin:50% 80%}
 .vessel img{position:relative;width:100%;z-index:1}
 .vessel svg{position:absolute;top:14%;left:27%;width:25%;height:auto;rotate:9deg}
-.vessel svg:last-child{left:54%;top:23%;rotate:-18deg}
+.vessel svg:last-child{left:36%;width:32%;top:7%;rotate:-12deg}
 .jetsam{position:absolute;width:13vmin;left:19%;top:69%;filter:drop-shadow(4px 4px #172a77)}
 .manifest,.relocated{position:absolute;background:#101b49;color:white;font:900 clamp(11px,2vmin,22px) monospace;padding:.55em 1em;right:3%;bottom:6%}
 .relocated{right:7%;bottom:43%;background:#e8ff28;color:#071649;font:900 5vmin/1 Arial;rotate:-10deg;box-shadow:.6vmin .6vmin #071649;border:2px solid;padding:.24em .55em}

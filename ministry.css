@@ -3,15 +3,21 @@ article.paper-copy{position:fixed;overflow:hidden;pointer-events:none;transform-
 .shared-office{position:absolute;z-index:1;pointer-events:none;container-type:size;overflow:hidden;outline:3px ridge silver;background:#fa4228;box-shadow:inset 0 0 0 4px navy}
 .shared-office img,.shared-office .blinds{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shared-office .skyline{filter:saturate(1.8);mix-blend-mode:luminosity;opacity:.7}
-.shared-office .witness{height:165%;top:6%;object-fit:contain;transform:scaleX(var(--facing)) rotate(-12deg);filter:drop-shadow(3px 1px #ffec6e)}
+.shared-office .witness{width:74%;height:130%;top:18%;object-fit:contain;transform:scaleX(var(--facing)) rotate(-12deg);filter:drop-shadow(3px 1px #ffec6e)}
 .shared-office .blinds{background:repeating-linear-gradient(#fff9d8,#e0d5aa 12px,#897953 14px,#211d14 16px);translate:0 calc(-1 * var(--opening));box-shadow:0 4px 0 #120e0c}
-.shared-office b{position:absolute;bottom:5%;right:4%;font:900 min(16cqw,26cqh) Arial;letter-spacing:-.06em;rotate:-6deg;background:#ffee58;color:#17141c;padding:0 3px}
-.shared-office.caught .blinds{translate:0 -8%}
+.shared-office b{position:absolute;bottom:6%;right:4%;font:900 min(13cqw,20cqh) Arial;letter-spacing:-.06em;rotate:-6deg;background:#ffee58;color:#17141c;padding:0 3px}
+.shared-office.caught .blinds{translate:0 -88%}
 .shared-office.caught b{background:#bd180a;color:white;rotate:4deg}
 @media(prefers-reduced-motion:no-preference){
  .shared-office .blinds{transition:translate .13s}
- .shared-office.caught .blinds{transition:translate .23s .7s}
- .shared-office.caught .witness{animation:duck .6s .35s ease-in both}
+ .shared-office.caught .blinds{animation:shut-blinds 1.32s both}
+ .shared-office.caught .witness{animation:duck .38s .86s ease-in both}
+ @keyframes shut-blinds{
+  0%{translate:0 calc(-1 * var(--opening))}
+  18%,78%{translate:0 -92%}
+  94%{translate:0 0}
+  100%{translate:0 -6%}
+ }
  @keyframes duck{to{translate:0 80%}}
 }
 .vacancy button.audit{pointer-events:auto;color:white;min-height:32px;font-size:clamp(11px,3.2cqw,16px)}
