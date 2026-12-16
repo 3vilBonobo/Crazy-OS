@@ -1,3 +1,5 @@
+import {warfare} from './warfare'
+import {audacity} from './audacity'
 import {keepsakes} from './keepsakes'
 import {programs} from './programs'
 import {documentBrowser} from './document-browser'
@@ -21,6 +23,9 @@ export function desktopPersonality(openApp:(id:number)=>void){
  notice.className='notice'
  notice.role='status'
  document.body.append(notice)
+ const physical=warfare(state,say)
+ const antics=audacity(state,render,say,openApp)
+ const game=antics.game
  const divaOS=diva(state,say,render)
  let savedDraft=''
  const docs=documentBrowser(state,file=>{
@@ -35,14 +40,14 @@ export function desktopPersonality(openApp:(id:number)=>void){
    openApp(10)
    apps.openImage(file.content)
   }
- })
+ },()=>game.verdict,render)
  const apps=programs(state,()=>{
   if(state.cooperative){settle();notice.hidden=true}
   render()
  },(type,content,name)=>docs.save(type,content,name,()=>{render();say(state.saved())}),divaOS.react)
  const records=keepsakes(state,render)
  const record=state.onMemory
- state.onMemory=key=>{record?.(key);divaOS.remember(key)}
+ state.onMemory=key=>{record?.(key);divaOS.remember(key);physical.react(key)}
  const shortcuts=new Set<string>()
  const views=new WeakMap<HTMLElement,string>()
  let lastTitle=state.sender
@@ -77,6 +82,8 @@ export function desktopPersonality(openApp:(id:number)=>void){
  function correction(line:string){
   clearTimeout(titleTimer)
   pendingTitle='My Computer'
+  computer.classList.add('cross-out')
+  setTimeout(()=>computer.classList.remove('cross-out'),950)
   const owner=state.owner
   say(owner==='challenged'?'My Computer. Yes…':'My Computer?')
   titleTimer=window.setTimeout(()=>{
@@ -87,7 +94,9 @@ export function desktopPersonality(openApp:(id:number)=>void){
  }
  let hide=0,lastAction=Date.now(),lastNotice=0
  let escaped:HTMLElement|undefined
- function say(line:string,system=false){
+ let dismissals=0
+ const callbacks=new Set<string>()
+ function say(line:string,system=false,visit?:()=>void){
   if(!line||state.speechless)return
   document.querySelector('.review-request')?.remove()
   clearTimeout(hide)
@@ -97,6 +106,16 @@ export function desktopPersonality(openApp:(id:number)=>void){
   const sender=document.createElement('b')
   sender.textContent=system?'BRAT.OS':state.sender
   notice.replaceChildren(sender,document.createTextNode(line))
+  const close=document.createElement('button')
+  close.className='hush5';close.ariaLabel='Dismiss notification';close.textContent='×'
+  close.onclick=()=>{notice.hidden=true;dismissals=Math.min(4,dismissals+1)}
+  notice.append(close)
+  if(visit){
+   const follow=document.createElement('button')
+   follow.className='follow5';follow.textContent='Investigate'
+   follow.onclick=()=>{notice.hidden=true;dismissals=0;visit()}
+   notice.append(follow)
+  }
   notice.hidden=false
   for(const a of notice.getAnimations())a.cancel()
   if(!reduced.matches)notice.animate([
@@ -137,12 +156,29 @@ export function desktopPersonality(openApp:(id:number)=>void){
   document.body.append(box)
   setTimeout(()=>box.remove(),11000)
  }
+ function invitation(){
+  const picture=(id:string)=>()=>{openApp(1);docs.privateFile(id)}
+  const entries:[boolean,string,()=>void][]=[
+   [state.disputedBill,'My accountant has resigned. See attached photograph.',picture('consultant')],
+   [!!state.complaint,'You’ll want to sit down for my performance review. Yours, I mean.',picture('complaint')],
+   [!!game.verdict,'Your copy of the treaty. I kept the original and the pen.',picture('terms')],
+   [state.rejected,'Here’s a portrait of somebody else entirely.',picture('self')],
+   [state.owner==='claimed','I had your credentials framed. Plenty of room.',picture('blank')],
+   [!!game.aliases.size,'The new hire has no connection to me whatsoever.',()=>openApp(8)],
+   [true,'I’ve prepared a perfectly objective assessment of your leadership.',picture('blank')],
+   [true,'A rare photograph from my humble era. Don’t enlarge it.',picture('humble')],
+   [true,'Would you mind identifying the culprit?',picture('evidence')],
+   [true,'If you’re so powerful, try ending Audacity.exe.',()=>openApp(8)]]
+  const found=entries.find(([ok,line])=>ok&&!callbacks.has(line))
+  if(!found)return false
+  callbacks.add(found[1]);say(found[1],false,found[2]);return true
+ }
  function scheduleAside(delay:number){
   setTimeout(()=>{
    const now=Date.now()
-   const busy=divaOS.active()||!!document.querySelector('[data-drawing],.scheme')||document.hidden||!notice.hidden||escaped||now-lastNotice<12000||
-    document.querySelector('dialog[open],.beauty,aside:not([hidden]),input:focus,textarea:focus,article:not([hidden]) .antic:not([hidden]),article:not([hidden]) .paint-challenge:not([hidden])')
-   if(busy||state.cooperative){scheduleAside(9000);return}
+   const busy=antics.active()||physical.active()||divaOS.active()||!!document.querySelector('[data-drawing],.scheme')||document.hidden||!notice.hidden||escaped||now-lastNotice<8000+3000*dismissals||
+    document.querySelector('dialog[open],.beauty,aside:not([hidden]),.relapse,article:not([hidden]) .antic:not([hidden]),article:not([hidden]) .paint-challenge:not([hidden])')
+   if(busy||state.cooperative||now<state.nextInterruption){scheduleAside(3200);return}
    if(now-lastAction>20000&&state.encounter('idle')){
     say('Take your time. It’s not like I have plans.')
     cameo('head','peek',document.body)
@@ -158,21 +194,26 @@ export function desktopPersonality(openApp:(id:number)=>void){
     setTimeout(()=>sign.remove(),3200)
    }else if(now-lastAction<15000&&state.victories.length&&state.encounter('review'))review()
    else{
-    const line=state.aside(now)
+    const [line,second]=(Math.random()<.29&&invitation()?'':state.aside(now)).split('|')
     if(line){
      say(line)
+     const first=notice.firstChild
+     if(second)setTimeout(()=>{
+      if(notice.firstChild===first&&!notice.hidden&&!document.hidden&&!state.cooperative&&!physical.active()&&!divaOS.active()&&!antics.active()&&!document.querySelector('dialog[open]'))say(second)
+     },3000)
+     else if(Math.random()<.22)notice.insertAdjacentHTML('beforeend','<img class="usher" alt="" src="./hand.webp">')
      const actionAtStart=lastAction
      window.setTimeout(()=>{
-      if(lastAction!==actionAtStart||document.hidden||!notice.textContent?.endsWith(line)||!notice.hidden||document.querySelector('dialog[open]')||!state.encounter('dragBack'))return
+      if(lastAction!==actionAtStart||document.hidden||notice.firstChild!==first||!!dismissals||state.cooperative||!notice.hidden||document.querySelector('dialog[open]')||!state.encounter('dragBack'))return
       say('I’ll just put this back where you can admire it.')
       cameo('hand','return-hand',notice)
      },6700)
     }
    }
-   scheduleAside(31000+Math.random()*24000)
+   scheduleAside((now-lastAction>20000?24000:8500)+Math.random()*11000+dismissals*4500)
   },delay)
  }
- scheduleAside(17000+Math.random()*6000)
+ scheduleAside(9500+Math.random()*5500)
  setTimeout(()=>{
   if(!document.querySelector('article,dialog[open]')&&state.owner==='new'&&!state.quiet()&&notice.hidden)say('BRAT.OS initialized. Administrative authority unverified.')
  },2000)
@@ -200,13 +241,17 @@ export function desktopPersonality(openApp:(id:number)=>void){
     <div class="row">BRAT.OS · ${state.user}${link(8,'Task Manager')}</div>`
    case 8:return `${settings}${courtesy}<div class="process-list inset">`+processes.map(f=>{
     const status=state.status(f)
-    return `<div class="row"><span>${f}<small>${status}</small></span>${status==='Running'?action('end','End',f):['In bin','On desktop'].includes(status)?link(3,'Recycle Bin'):''}</div>`
+    const alias=!state.cooperative&&game.aliases.get(f)
+    const name=alias?'<button class="alias5" data-command="unmask" data-file="'+f+'">'+alias+'</button>':f
+    return `<div class="row"><span>${name}<small>${status}</small></span>${status==='Running'?action('end','End',f):['In bin','On desktop'].includes(status)?link(3,'Recycle Bin'):''}</div>`
    }).join('')+'</div>'
    default:return ''
   }
  }
  function render(){
-  if(state.cooperative)divaOS.close()
+  if(state.cooperative||!state.vain)physical.clear()
+  computer.classList.toggle('royal',state.vain&&!state.cooperative&&state.owner==='challenged')
+  if(state.cooperative){divaOS.close();antics.calm()}
   if(state.cooperative){start.lastChild!.textContent='Start';start.removeAttribute('aria-label');document.querySelector('.appreciate')?.remove();notice.hidden=true;document.querySelectorAll('.theatrics,.prop').forEach(el=>el.remove())}
   if(!state.vain)document.querySelectorAll('.beauty,.appreciate,.crown,.parade,.tiny-guest').forEach(el=>el.remove())
   updateTitle()
@@ -283,7 +328,42 @@ export function desktopPersonality(openApp:(id:number)=>void){
   render()
   say(state.good?'Good Behaviour enabled.':'Standard mischief restored.')
  })
+ let disguised=false
+ function watchProcess(w:HTMLElement){
+  const first=w.querySelector<HTMLElement>('.process-list .row')
+  if(!first||disguised||first.querySelector('.alias5'))return
+  const label=first.querySelector('span')!
+  const original=label.firstChild!
+  const protect=()=>{
+   if(disguised||state.cooperative||!first.isConnected)return
+   disguised=true
+   original.textContent='DefinitelyNotMe.exe'
+   first.classList.add('process-mask')
+   setTimeout(()=>{original.textContent='Attitude.exe';first.classList.remove('process-mask')},2600)
+  }
+  const brushOff=()=>{
+   if(!first.classList.contains('process-mask'))return
+   original.textContent='Attitude.exe'
+   first.classList.remove('process-mask')
+   if(!state.cooperative)say('How did you recognise me? I changed the entire filename.')
+  }
+  label.tabIndex=0
+  label.setAttribute('role','button')
+  label.ariaLabel='Inspect Attitude.exe'
+  label.onclick=()=>disguised?brushOff():protect()
+  label.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();label.click()}}
+  first.addEventListener('pointerenter',protect)
+  first.addEventListener('focusin',e=>{if(e.target!==label)protect()})
+  first.addEventListener('click',protect)
+  cameo('eye','process-glance',first)
+ }
  function command(key:string,file:string){
+  if(key==='end'&&file==='Attitude.exe'&&!state.cooperative){
+   const face=document.createElement('img')
+   face.src='./head.webp';face.alt='';face.className='fallen'
+   document.body.append(face)
+   setTimeout(()=>face.remove(),1300)
+  }
   if(key.startsWith('read-')){records.open(Number(key.slice(5)));return}
   let line=''
   switch(key){
@@ -294,6 +374,10 @@ export function desktopPersonality(openApp:(id:number)=>void){
    case 'assert':case 'flatter':case 'refuse':
     line=state.negotiate(key)
     if(key==='flatter'&&state.vain)prop(find('#a7'),'crown')
+    break
+   case 'unmask':
+    game.aliases.delete(file)
+    line='You have absolutely no evidence that that was me.'
     break
    case 'end':line=state.end(file)
 
@@ -318,6 +402,10 @@ export function desktopPersonality(openApp:(id:number)=>void){
    case 'inspect':openApp(shortcuts.has(file)?1:3);return
    default:return
   }
+  if(line)antics.command(key,file)
+  if(key==='restore'&&file==='Crown_Fitting_REJECTED.bmp'){
+   render();openApp(1);docs.privateFile('outtake');return
+  }
   if(key==='rename'&&state.owner==='challenged'){correction(line);line=''}
   if(key==='discard'&&!state.cooperative&&bin.lastChild?.nodeType===3){
    const label=bin.lastChild
@@ -328,7 +416,7 @@ export function desktopPersonality(openApp:(id:number)=>void){
   if(!state.vain)document.querySelectorAll('.beauty,.appreciate,.crown,.parade,.tiny-guest').forEach(el=>el.remove())
   render()
   say(line)
-  if(key==='end'&&!state.cooperative&&file==='Audacity.exe')cameo('hand','return-hand',notice)
+  if(key==='unmask'&&!state.cooperative)cameo('shades','fallen',document.body)
  }
  document.addEventListener('click',e=>{
   const b=(e.target as Element).closest<HTMLElement>('[data-command]')
@@ -357,11 +445,20 @@ export function desktopPersonality(openApp:(id:number)=>void){
   }
  }
  setInterval(()=>{
-  divaOS.tick(Date.now())
+  const now=Date.now()
+  antics.tick(now,physical.active()||divaOS.active()||!!escaped)
+  if(!antics.active()&&!document.querySelector('dialog[open]')){
+   physical.tick(now)
+   if(!physical.active())divaOS.tick(now)
+  }
   const line=state.tick()
   if(line){
    render()
+   const served=game.probation
+   game.probation=false
    if(state.cooperative||document.querySelector('dialog[open]')||document.hidden)return
+   if(served){say('I’ve served my sentence. I kept the little badge.');return}
+   if(game.pending.has('Attitude.exe')||game.trialDue)return
    if(state.temperament==='relapsing'&&!state.cooperative&&state.encounter('testBoundary')){
     const slip=document.createElement('div')
     slip.className='relapse raised'
@@ -486,7 +583,7 @@ export function desktopPersonality(openApp:(id:number)=>void){
   choices.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{update(state.settleFolder(i===0));input.focus()})
  }
  function shutdown(){
-  divaOS.close()
+  physical.clear();divaOS.close()
   notice.hidden=true
   const dialog=document.createElement('dialog')
   dialog.className='raised power'
@@ -518,7 +615,8 @@ export function desktopPersonality(openApp:(id:number)=>void){
   }
  }
  return {
-  recall,shutdown,clearApp:apps.clear,
+  recall,shutdown,resist:physical.resist,
+  clearApp(w:HTMLElement){physical.clear();return apps.clear(w)},
   menu(open:boolean){
    if(!open||state.cooperative)return
    divaOS.close()
@@ -545,6 +643,7 @@ export function desktopPersonality(openApp:(id:number)=>void){
    if(count>=3)prop(w,'belt')
   },
   open(i:number,w:HTMLElement){
+   physical.clear()
    if(i===9)notepad(w)
 
    let line=i===0?state.openComputer():''
@@ -556,7 +655,9 @@ export function desktopPersonality(openApp:(id:number)=>void){
    w.querySelector('header')?.focus()
    if(i===1)docs.mount(w.querySelector<HTMLElement>('.panel')!,index=>records.open(index),
    ()=>openApp(3),()=>{if(!w.querySelector('.rename-form'))folder(w)},line=>{say(line);divaOS.react('documents','search')},(key,file)=>command(key,file))
-  apps.open(i,w)
+   apps.open(i,w)
+   if(i===9||i===11)physical.grab(w)
+   if(i===8&&!state.cooperative)watchProcess(w)
    if(i!==9&&i!==12)records.watch(w)
    say(line)
   },
@@ -591,7 +692,7 @@ export function desktopPersonality(openApp:(id:number)=>void){
   },
   escape(){
    if(document.querySelector('dialog[open]'))return
-   if(divaOS.dismiss())return
+   if(antics.dismiss()||physical.clear()||divaOS.dismiss())return
    const review=document.querySelector('.review-request,.relapse')
    if(review){review.remove();return}
    const top=[...document.querySelectorAll<HTMLElement>('#windows article:not([hidden])')].sort((a,b)=>+b.style.zIndex-+a.style.zIndex)[0]

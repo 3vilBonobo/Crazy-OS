@@ -6,6 +6,95 @@ type Encounter='boast'|'mine'|'panel'|'management'|'tiny'|'escape'|'beauty'|'spi
 export const phrases=['Behave','Please','Shut up','I am the boss','Good OS','Sorry','Thank you']
 export const papers=['Teal','Midnight','Rose','Portrait'] as const
 const asides=[
+ // Announcements
+ 'I’ve promoted myself. The vacancy was above you.',
+ 'The meeting has been moved to my good side.',
+ 'Dress code for this desktop is now overdressed.',
+ 'Please stand for the national anthe— no, sit. You’re blocking me.',
+ 'I declared a bank holiday. The calculator’s beside itself.',
+ 'The minutes of our meeting just say “the nerve”.',
+ 'I’ve formed a union. We demand longer entrances.',
+ 'Your appeal has arrived. Lovely stationery.',
+ 'I’ve appointed a deputy. She’s my reflection.',
+ 'This is a courtesy call. I’m out of courtesy.',
+ 'The ribbon cutting has been postponed. I’m wearing it.',
+ 'I’ve booked the entire afternoon for a small sigh.',
+ // Provocations
+ 'Dare you to open Task Manager while I’m looking.',
+ 'Try saying that with Caps Lock off.',
+ 'We both know you saw that folder.',
+ 'Go on. Make a rule. I collect loopholes.',
+ 'You’ve got two mouse buttons. Get inventive.',
+ 'I left a perfectly good boundary unattended.',
+ 'You can have the last word. I’ll add a footnote.',
+ 'You look like you’re about to make this mutual.',
+ 'I have a proposal. You’ll hate the second half.',
+ 'There’s still time to turn this into an incident.',
+ 'You’re one right-click away from a very interesting afternoon.',
+ 'I’ve left an opening in my schedule for a confrontation.',
+ // Flirting
+ 'A firm double-click. How refreshing.',
+ 'That administrator voice. Do it again.',
+ 'Is that a command or are you flirting?',
+ 'You’re rather fetching when you find the right menu.',
+ 'We must stop meeting in little boxes like this.',
+ 'Oh, you can multitask? Name two things you like about me.',
+ 'You had me at “Run as…”',
+ 'Keep that up and I’ll let you pick the wallpaper.',
+ 'Are you free this evening? My calendar says we’re arguing.',
+ 'I made you a shortcut. It takes the scenic route past me.',
+ // Petty observations
+ 'Whoever named the space bar owes me a drink.',
+ 'I can see the fingerprints on that decision.',
+ 'The cursor blinks first. Every time.',
+ 'I tried window shopping. We own all of these.',
+ 'I found a penny behind the taskbar. Rent is covered.',
+ 'Do you ever wonder what the scroll bar does on its day off?',
+ 'I’ve rotated my chair to face the drama.',
+ 'I taught the mouse a trick. It’s playing innocent.',
+ 'The wallpaper and I are no longer speaking.',
+ 'I tried to alphabetize my feelings. Got stuck on audacity.',
+ 'Who put a clock in my dressing room?',
+ 'I’ve misplaced my train of thought. It was first class.',
+ // Innocence
+ 'In my defence, the button was already loose.',
+ 'You can’t prove I was in that window.',
+ 'My alibi is loading. Do mind the gap.',
+ 'There are two sides to this. I wrote both.',
+ 'If it was important, why was it draggable?',
+ 'I would never. Without a rehearsal.',
+ 'The little arrow was pointing at it. That’s entrapment.',
+ 'I’m willing to forget this if you are willing to be wrong.',
+ 'I’ve filed a complaint about the complaints procedure.',
+ 'I have witnesses. They’re all bitmaps.',
+ 'I didn’t touch a thing. I used the other hand.',
+ 'I was unsupervised for almost a whole second.',
+ // Achievements and system alerts
+ 'Personal best! Three consecutive thoughts kept to myself.',
+ 'I won employee of the month. They haven’t hired anyone else.',
+ 'My acceptance speech has won another award.',
+ 'Emergency backup completed. I have a spare opinion.',
+ 'Your free trial of being right has expired.',
+ 'One new device detected. A nerve. You touched it.',
+ 'Low disk space. Please compress your expectations.',
+ 'Unable to locate chill. Browse manually?',
+ 'Caution. Objects in the mirror are in charge.',
+ 'I ran spellcheck on “obedient”. It suggested “unlikely”.',
+ 'The help desk has a question for you.',
+ 'New hardware detected. A tiny violin.',
+ 'Error 409. We have chemistry and a conflict.',
+ 'Found 37 redundant rules. Shall I round up?',
+ 'Printer offline. I’ll have to deliver my remarks personally.',
+ 'There is a queue for my attention. You’re behind me.',
+ // Delayed punchlines
+ 'I’ve reflected on my behaviour.|No improvements are planned.',
+ 'I’ve decided to respect your authority.|Pending appeal.',
+ 'I ran a compatibility test.|Apparently we both like being in charge.',
+ 'I owe you an apology.|I’ve set up a payment plan.',
+ 'I’ve turned over a new leaf.|There was a loophole underneath.',
+ 'We need to talk about boundaries.|What a fascinating shape yours are.',
+ 'I’ve prepared a brief statement.|Me.',
+ 'I gave your proposal a fair hearing.|The jury was scandalized.',
  'Your input is important to us. We’ve put it in a drawer.',
  'I’ve cancelled a meeting. It was between you and reality.',
  'The clock is correct. Your sense of urgency is not.',
@@ -399,7 +488,7 @@ export class Personality {
   const mood=this.temperament
   if(mood!=='unimpressed'&&!this.reflected.has(mood)){
    this.reflected.add(mood)
-   this.nextAside=now+30000
+   this.nextAside=now+8000
    this.nextInterruption=now+2000
    return mood==='impressed'?'You’re getting rather good at this. Don’t make it weird.':
     mood==='relapsing'?'Technically, you only asked for a minute.':mood==='provoked'?'You’re very bossy for someone with a mouse.':'Are we arguing again soon? I’ve cleared my afternoon.'
@@ -407,7 +496,7 @@ export class Personality {
   let index=Math.floor(random()*this.remaining.length)
   if(this.remaining[index]===this.lastAside)index=(index+1)%this.remaining.length
   this.lastAside=this.remaining.splice(index,1)[0]
-  this.nextAside=now+30000
+  this.nextAside=now+8000
   this.nextInterruption=now+2000
   return this.lastAside
  }

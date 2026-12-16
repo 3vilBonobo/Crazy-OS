@@ -1,0 +1,66 @@
+.intruder{position:fixed;z-index:7;width:min(254px,75vw);max-height:calc(100dvh - 60px);overflow:auto;padding:4px;text-align:right}
+.picture-bar{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,navy,#377dc1);color:white;font-weight:bold;padding:3px}
+.picture-bar button{margin-left:auto;font:bold 22px Arial;width:39px;height:36px;padding:0}
+.duck .picture-bar button{order:-1}
+.intruder .print{width:100%;height:min(203px,32dvh);display:block;position:relative;overflow:hidden;background:repeating-conic-gradient(from 6deg at 50% 56%,#ffbc46 0 11deg,#f36c55 11deg 22deg)}
+.print img{position:absolute;left:50%;translate:-50% 0}
+.print .bust{height:94%;bottom:-1%}
+.print .accessory{width:45%;top:38%;rotate:-8deg}
+[data-reason=praise] .accessory{top:0;width:38%}
+[data-reason=mute] .accessory{top:55%;width:35%}
+[data-reason=reject] .accessory{top:16%;rotate:43deg}
+.print b{position:absolute;bottom:7px;left:4px;right:4px;color:#fff;text-shadow:2px 2px #111,-2px -1px #111;font:900 23px/.98 Impact,Arial,sans-serif}
+.hiding .print{background:#1b344f}
+.hiding .bust{bottom:-55%;rotate:19deg}
+.hiding .accessory{top:83%;left:44%}
+.scandal .bust{height:142%;bottom:-41%}
+.scandal .print b{font-size:48px}
+.quit-picture{min-height:36px;margin-top:3px}
+.twins{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.twins button:not(.quit-picture){font-weight:bold;font-size:17px;border-top:12px solid navy}
+.twins img{width:55px;vertical-align:middle}
+.twins button:first-child{margin-right:22px}
+.grip{position:absolute;top:76%;left:30%;background:transparent;box-shadow:none;padding:0;z-index:4}
+.grip img{width:104px;filter:drop-shadow(3px 4px 1px #0006);rotate:160deg}
+.grip b{padding:3px;background:#ffe378;position:absolute;bottom:4px;left:35px;color:#111;rotate:-9deg}
+.process-mask{position:relative}
+.process-mask:after,.appreciate:after{content:'';position:absolute;right:0;top:-8px;width:75px;height:58px;background:url('/hand.webp') center/contain no-repeat;pointer-events:none}
+.appreciate{position:relative}
+.fallen{position:fixed;left:45%;top:36%;width:min(185px,36vw);z-index:9;pointer-events:none}
+.royal:after{content:'';position:absolute;width:37px;height:24px;top:-4px;left:44%;background:url('/crown.webp') center/contain no-repeat}
+.royal{position:relative}
+.paint-proof{position:absolute;left:25%;top:30%;rotate:-12deg;border:5px double #b4213c;color:#b4213c;font:bold clamp(14px,3vw,26px) monospace;background:#fff2dcdd;pointer-events:none;padding:4px}
+.paint-proof:after{content:'';position:absolute;width:80px;height:70px;bottom:60%;left:55%;background:url('/hand.webp') center/contain no-repeat}
+@media(prefers-reduced-motion:no-preference){
+ .intruder{animation:deliver .5s both;transition:left .38s,top .38s}
+ .intruder .print img{transition:bottom .3s,height .3s,top .3s}
+ .kidnapped{animation:haul 1.3s both}
+ .grip,.process-mask:after,.appreciate:after{animation:seize .8s both}
+ .fallen{animation:fall-over 1.3s both}
+ .paint-proof{animation:stamp-it .74s both}
+ .paint-proof:after{animation:pull-away 1.35s both}
+ @keyframes stamp-it{0%,55%{scale:1.55;opacity:0}70%{scale:.85;opacity:1}100%{scale:1}}
+ @keyframes pull-away{60%{translate:0 0}100%{translate:80px -100px;opacity:0}}
+ @keyframes fall-over{24%{translate:0 -17px}55%{rotate:96deg;translate:0 62px}80%{rotate:83deg;opacity:1}100%{rotate:90deg;opacity:0;translate:0 92px}}
+ @keyframes deliver{0%{translate:105% 0;rotate:18deg}75%{translate:-8px 0;rotate:-3deg}100%{translate:0 0}}
+ @keyframes seize{0%{translate:40px -65px;opacity:0}55%{translate:0 5px}70%{translate:8px -6px}}
+ @keyframes haul{0%,40%{translate:0 0}50%{translate:-4px 0}90%,100%{translate:var(--haul)}}
+}
+@media(max-width:600px){.picture-bar button,.quit-picture{min-height:44px;min-width:44px}.intruder .print{height:148px}.intruder{width:224px}}
+.cross-out{position:relative;text-decoration:line-through 3px #fa4170}
+.cross-out:after{content:'';position:absolute;right:-20px;bottom:0;background:url('/hand.webp') center/contain no-repeat;width:68px;height:53px}
+.process-list .row{position:relative}
+.prop.process-glance{width:50px;top:3px;right:26%}
+@media(prefers-reduced-motion:no-preference){.cross-out:after{animation:scribble .9s both}@keyframes scribble{0%{translate:-60px 0}60%{translate:0 6px}100%{translate:28px -13px;opacity:0}}}
+.brat-os article header button.grip{width:128px;height:80px;top:24px;left:25%;margin:0;box-shadow:none;padding:0}
+.grip img{width:126px;rotate:145deg}
+.grip b{height:auto;width:auto;padding:3px 6px;bottom:2px;left:58px;font:700 15px Tahoma}
+.prop.retreating{position:fixed;right:auto;width:126px;z-index:7}
+.process-list [role=button]{cursor:pointer}
+.process-list [role=button]:focus-visible{outline:2px dotted navy}
+.process-mask:after{right:18px;top:-2px;rotate:-13deg}
+.brat-os .process-list,.brat-os .tools{background:#f8f8f5}
+.brat-os .process-list .row{padding-inline:7px}
+.brat-os #windows article,.brat-os .save-dialog{scrollbar-color:#bcbcbc #eee}
+.brat-os .save-dialog input{background:#fff;color:#111;border:2px inset silver}
+@media(prefers-reduced-motion:reduce){.brat-os .snatched,.brat-os .grip,.brat-os .cross-out,.brat-os .fallen{animation:none}}

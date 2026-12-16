@@ -191,6 +191,7 @@ function openApp(i:number){
  bar.onkeydown=e=>{
  if(e.target!==bar||!e.key.startsWith('Arrow')||w.classList.contains('max'))return
  e.preventDefault()
+ os?.resist(w)
  cancelArt()
  gesture=undefined
  const dx=e.key==='ArrowRight'?80:e.key==='ArrowLeft'?-80:0
@@ -201,6 +202,7 @@ function openApp(i:number){
  bar.onpointerdown=e=>{
  if((e.target as Element).closest('button')||w.classList.contains('max'))return
  gesture=undefined
+ os?.resist(w)
  bar.setPointerCapture(e.pointerId)
  const start=w.getBoundingClientRect()
  const dx=e.clientX-start.left,dy=e.clientY-start.top

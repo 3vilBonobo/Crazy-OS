@@ -54,12 +54,33 @@ export function paint(state:Personality,saveDocument:(content:string)=>void,reac
  challenge.className='paint-challenge'
  challenge.hidden=true
  root.append(challenge)
+ let stamped=false
+ function stamp(){
+  stamped=true;dismiss()
+  const proof=document.createElement('div')
+  proof.className='paint-proof';proof.textContent='NEEDS MORE ME'
+  easel.append(proof)
+  const erase=()=>{
+   dismiss()
+   const reply=document.createElement('div')
+   reply.className='paint-proof';reply.style.left='58%';reply.textContent='RUDE'
+   easel.append(reply);setTimeout(()=>reply.remove(),1650)
+   status.textContent='That was an original. Now it’s a limited edition of zero.'
+   setTimeout(()=>{
+    if(!state.cooperative&&status.isConnected&&status.textContent?.startsWith('That was an original')){
+     status.innerHTML='<span class="critic5">★☆☆☆☆ Artist resistant to constructive criticism.</span>'
+    }
+   },1800)
+  }
+  ask('Erase stamp',erase)
+  status.textContent='A tiny curatorial adjustment. Try the eraser.'
+ }
  let dodged=false,delay=0
  function dismiss(){
   const visible=!challenge.hidden
   if(visible)status.textContent='Canvas ready.'
   clearTimeout(delay)
-  easel.querySelector('.squatter')?.remove()
+  easel.querySelectorAll('.squatter,.paint-proof').forEach(el=>el.remove())
   eyes.hidden=autograph.hidden=challenge.hidden=true
   challenge.replaceChildren()
   return visible
@@ -145,6 +166,9 @@ export function paint(state:Personality,saveDocument:(content:string)=>void,reac
   eyes.style.setProperty('--dy',Math.max(-20,Math.min(20,(e.clientY-r.top-r.height/2)/4))+'%')
  })
  canvas.addEventListener('pointerdown',e=>{
+  if(tool==='Eraser'&&easel.querySelector('.paint-proof')&&!challenge.hidden){
+   e.stopImmediatePropagation();challenge.querySelector('button')?.click();return
+  }
   if(tool!=='Eraser'||eyes.hidden)return
   const r=eyes.getBoundingClientRect()
   if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
@@ -220,6 +244,7 @@ export function paint(state:Personality,saveDocument:(content:string)=>void,reac
    status.textContent=tool==='Line'?'A perfectly good perch.':'Oh good. My own office.'
    ask(tool==='Line'?'Shoo!':'Evict David',()=>{dismiss();status.textContent='I’ll take my business elsewhere.'})
   }else if(model.hidden&&tool!=='Eraser'&&(tool==='Oval'||Math.hypot(x-startX,y-startY)>65)&&state.encounter('eyes'))watch()
+  if(!stamped&&model.hidden&&!state.cooperative&&state.vain&&tool==='Brush'&&challenge.hidden)stamp()
   if(model.hidden&&autograph.hidden)signLater()
   if(tool==='Eraser'&&challenge.hidden&&state.encounter('dust')){
    status.textContent='Evidence removed. I shall remember everything.'
@@ -330,7 +355,7 @@ export function paint(state:Personality,saveDocument:(content:string)=>void,reac
   image.src=content
  }
  return {root,dismiss,load,canLoad:()=>!dirty||confirm("Open this image over the current painting? Undo will restore it."),refresh(){
-  if(!state.vain&&(!autograph.hidden||easel.querySelector('.squatter[src$="head.webp"]')))dismiss()
+  if(!state.vain&&(easel.querySelector('.paint-proof')||!autograph.hidden||easel.querySelector('.squatter[src$="head.webp"]')))dismiss()
   if(state.cooperative){dismiss();easel.querySelectorAll('.tear,.denied').forEach(el=>el.remove())}
   if(automatic&&(state.quiet()||state.status('EgoService.exe')!=='Running')){
    layer(false)
