@@ -111,31 +111,7 @@ export function attitude(){
  }
  function beauty(w:HTMLElement){
   clear()
-  const old=w.querySelector('.beauty')
-  if(old){old.remove();return}
-  if(!w.classList.contains('max'))return
-  const page=document.createElement('section')
-  page.className='beauty'
-  page.innerHTML=`
-   <div class="beauty-sun"></div><b>FATAL<br>BEAUTY</b>
-   <img src="./head.webp" alt="David">
-   <div class="standard">BEAUTY STANDARDS</div>
-   <div class="you">↖ YOU</div>
-   <div class="david-line" role="status"></div>
-   <div class="beauty-actions"><button>Lower standards</button><button>Back to work</button></div>`
-  w.append(page)
-  const line=page.querySelector<HTMLElement>('.david-line')!
-  const [lower,back]=page.querySelectorAll('button')
-  line.textContent=standards?'Oh. You again.':'You said maximise. I assumed you meant me.'
-  lower.onclick=()=>{
-   standards=true
-   page.classList.add('lowered')
-   line.textContent='There. You qualify.'
-   lower.hidden=true
-   back.focus({preventScroll:true})
-  }
-  back.onclick=()=>{page.remove();w.querySelector('header')?.focus()}
-  lower.focus({preventScroll:true})
+  showDavid(w,standards,()=>{standards=true})
  }
  function closed(rect:DOMRect){
   clear()
@@ -209,3 +185,31 @@ export function attitude(){
    page?.remove()
   }}
 }
+
+export function showDavid(w:HTMLElement,standards:boolean,onLower:()=>void){
+  const old=w.querySelector('.beauty')
+  if(old){old.remove();return}
+  if(!w.classList.contains('max'))return
+  const page=document.createElement('section')
+  page.className='beauty'
+  page.innerHTML=`
+   <div class="beauty-sun"></div><b>FATAL<br>BEAUTY</b>
+   <img src="./head.webp" alt="David">
+   <div class="standard">BEAUTY STANDARDS</div>
+   <div class="you">↖ YOU</div>
+   <div class="david-line" role="status"></div>
+   <div class="beauty-actions"><button>Lower standards</button><button>Back to work</button></div>`
+  w.append(page)
+  const line=page.querySelector<HTMLElement>('.david-line')!
+  const [lower,back]=page.querySelectorAll('button')
+  line.textContent=standards?'Oh. You again.':'You said maximise. I assumed you meant me.'
+  lower.onclick=()=>{
+   onLower()
+   page.classList.add('lowered')
+   line.textContent='There. You qualify.'
+   lower.hidden=true
+   back.focus({preventScroll:true})
+  }
+  back.onclick=()=>{page.remove();w.querySelector('header')?.focus()}
+  lower.focus({preventScroll:true})
+ }

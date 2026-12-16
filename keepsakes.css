@@ -1,0 +1,74 @@
+.brat-os .documents{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.brat-os .documents button{max-width:100%;overflow-wrap:anywhere;text-align:left}
+.keepsake{border:0;width:min(620px,96vw);max-height:calc(100dvh - 26px);padding:5px;font:17px/1.45 Tahoma,Arial,sans-serif}
+.keepsake::backdrop{background:#0005}
+.keepsake header{overflow-wrap:anywhere;cursor:auto;text-align:left}
+.keepsake button{min-height:44px;min-width:44px;font-weight:bold}
+.keepsake header button{font-size:22px;flex-shrink:0}
+.keepsake section{position:relative;background:#fff9dc;color:#201c25;max-height:min(78dvh,calc(100dvh - 122px));overflow:auto;overflow-x:hidden;padding:clamp(14px,4vw,36px);margin:7px;box-shadow:1px 2px 3px #0006;user-select:text}
+.keepsake h2{margin:0;font:italic bold clamp(24px,4vw,34px)/1.1 Georgia,serif}
+.keepsake .journal{background:repeating-linear-gradient(#fff9dc 0 27px,#dbdfcb 27px 28px);font:italic 19px/28px Georgia,serif}
+.journal p{color:#852e36}
+.journal>div{display:flex;gap:12px;position:relative;padding:6px 0}
+.journal time{color:#373e64;white-space:nowrap;font:14px/28px Consolas,monospace}
+.cover-entry{position:absolute;inset:0 0 auto auto;width:70%;height:100%;background:transparent;box-shadow:none;padding:0;z-index:1}
+.cover-entry img{position:absolute;inset:-12% 0 auto auto;width:100%;height:128%;object-fit:fill;filter:drop-shadow(3px 4px 2px #0005)}
+.cover-entry span{position:relative;background:#ffed65;border:2px solid;padding:5px;font:700 16px Tahoma,sans-serif}
+.certificate,.summons{text-align:center}
+.certificate{border:6px double #66562a;color:navy}
+.keepsake small{display:block;font:700 14px/1.5 Consolas,monospace;letter-spacing:.08em;margin-bottom:16px}
+.certificate .seal{width:100px;margin:12px auto;color:#a51924;border:4px double;border-radius:50%;font:bold 16px/46px Georgia;transform:rotate(-14deg)}
+.summons>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 0;border-bottom:1px dashed}
+.summons [role=status]{color:#8e2239;font-weight:bold}
+.summons .hearing{justify-content:center;border:none}
+.disguise{pointer-events:none;position:fixed;right:0;bottom:0;height:70dvh;aspect-ratio:566/635}
+.disguise img{height:100%}
+.disguise svg{position:absolute;left:63%;top:44.5%;width:26%;height:auto;transform:rotate(6deg);fill:#23191b}
+.theatrics{position:fixed;pointer-events:none;z-index:7}
+.theatrics img{display:block;width:100%}
+.picket,.swoon{bottom:44px;right:6%;width:clamp(124px,18vw,200px)}
+.picket span,.swoon strong,.silent-sign b{display:block;background:#ffefb3;border:3px solid #191722;box-shadow:3px 3px #191722;transform:rotate(-6deg);font:italic 900 clamp(16px,2vw,24px)/1 Arial,sans-serif;padding:12px 6px;text-align:center}
+.picket img{width:75%;margin:-5% 0 0 20%}
+.swoon strong{position:absolute;top:-15px;right:-5px}
+.theatrics.snoop{position:absolute;top:50px;right:10px;width:124px;display:flex;gap:4px}
+.snoop img{width:48%}
+.snoop img+img{transform:scaleX(-1)}
+.parade{inset:0;overflow:hidden}
+.parade div{position:absolute;bottom:40px;width:clamp(104px,17vw,200px);left:5%}
+.parade img+img{position:absolute;top:-27%;left:0;width:85%;transform:rotate(-10deg)}
+.parade i{position:absolute;top:5%;width:11px;height:24px;background:#ffe727}
+.parade i:nth-child(even){background:#ff4d87}
+.parade i:nth-child(3n){background:#45fbea}
+.notice .return-hand{position:absolute;right:5px;top:-62px;width:95px;transform:rotate(-38deg)}
+@media(max-width:500px){
+ .keepsake header{font-size:15px}
+ .keepsake .journal{font-size:17px}
+ .journal>div{gap:7px}
+ .keepsake section{margin:4px}
+ .journal time{font-size:12px}
+ .brat-os .documents button{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cover-entry{animation:hide-note .55s both}
+ .parade i{animation:ribbons 1.8s calc(.08s * var(--n)) both}
+ .parade div,.picket{animation:rise-up 2.7s both}
+ .swoon{animation:faint-away 2.7s both;transform-origin:bottom right}
+ .snoop{animation:look-in 2.3s both}
+ .notice .return-hand{animation:pull-back 1.8s both}
+ @keyframes hide-note{from{transform:translateX(110%)}}
+ @keyframes ribbons{from{transform:translateY(-20vh) rotate(0)}to{transform:translateY(110vh) rotate(700deg)}}
+ @keyframes rise-up{0%,100%{translate:0 160%}25%,80%{translate:0 0;rotate:4deg}}
+ @keyframes faint-away{0%{translate:0 110%}20%,50%{translate:0 0}65%{rotate:-9deg}100%{rotate:100deg;translate:0 110%}}
+ @keyframes look-in{0%,100%{translate:130% 0}25%,70%{translate:0 0}}
+ @keyframes pull-back{0%,100%{translate:140% 0}35%,65%{translate:0 0}}
+}
+@media(prefers-reduced-motion:reduce){.parade i{display:none}}
+.relapse{position:fixed;right:10px;bottom:56px;z-index:7;max-width:95vw;padding:12px;font-size:17px}
+.relapse span{display:block;margin-bottom:8px}
+.relapse button{min-height:44px;margin-right:5px}
+@media(max-width:500px){
+ .keepsake section{margin:2px;padding:12px}
+ .keepsake .certificate p,.keepsake .summons p{margin:10px 0}
+ .keepsake .certificate .seal{margin:6px auto;line-height:36px}
+ .keepsake small{margin-bottom:8px}
+}

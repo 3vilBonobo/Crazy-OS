@@ -1,0 +1,135 @@
+.brat-os #windows{isolation:isolate}
+.brat-os aside{z-index:5;max-height:calc(100dvh - 42px);overflow:auto}
+.brat-os nav{display:flex;flex-flow:column wrap;align-content:flex-start;max-height:100%;width:100%;gap:6px;pointer-events:none}
+.brat-os nav button{pointer-events:auto;width:110px;overflow-wrap:anywhere}
+.brat-os nav [data-file]{touch-action:none;position:relative}
+.brat-os nav [data-file]:active{z-index:3}
+.brat-os nav:has([data-file]){max-height:min(100%,470px);overflow:auto;pointer-events:auto}
+.brat-os .panel .row span{min-width:min(130px,100%)}
+.brat-os .panel fieldset{min-width:0}
+.brat-os .panel fieldset p{display:flex;flex-wrap:wrap;gap:4px}
+.brat-os article{max-height:100%;overflow:auto}
+.brat-os header{position:sticky;top:0;z-index:2}
+.brat-os header:focus-visible{outline:1px dotted white;outline-offset:-3px}
+.brat-os article header button{flex-shrink:0}
+.panel{padding:12px;line-height:1.4}
+.panel label,.row,.tools,.panel button{display:flex;align-items:center;gap:7px}
+.panel label{cursor:pointer;padding:6px 0;font-weight:bold}
+.panel input{width:19px;height:19px}
+.panel fieldset{margin:8px 0}
+.panel fieldset button{display:inline-flex}
+.panel button{min-height:32px}
+.row{justify-content:space-between;padding:6px 3px;flex-wrap:wrap}
+.row span{flex:1;overflow-wrap:anywhere}
+.row small{display:block;color:#444}
+.tools,.process-list{background:#e5e5dc;padding:6px}
+.tools{flex-wrap:wrap;justify-content:center}
+.tools button{flex-direction:column;background:transparent;box-shadow:none;padding:12px 4px;flex:1}
+.tools button:hover{background:navy;color:white}
+.tools svg{width:38px;height:38px}
+.process-list .row+.row{border-top:1px solid #ccc}
+.polite header{background:#215949}
+.polite article header:before{content:'✓'}
+.polite nav svg{filter:none}
+.notice{width:max-content;position:fixed;pointer-events:none;z-index:9;background:#ffffd6;border:1px solid #111;padding:10px 14px;box-shadow:3px 3px #0006;max-width:min(380px,calc(100vw - 20px));line-height:1.4;right:10px;bottom:54px;font-size:17px;text-align:left;text-wrap:pretty}
+.notice:before{content:'BRAT.OS';display:block;color:navy;font:bold 14px Tahoma,Arial,sans-serif;letter-spacing:.04em;margin-bottom:3px}
+.notice:after{content:'';position:absolute;right:26px;bottom:-7px;width:11px;height:11px;transform:rotate(45deg);background:#ffffd6;border-right:1px solid;border-bottom:1px solid}
+@media(max-width:700px),(pointer:coarse){.notice{bottom:61px;font-size:16px}}
+.vacant:not(:focus-visible){opacity:.22}
+.fugitive{position:absolute;z-index:4;right:58px;top:50px;width:44px;height:44px;font:bold 29px Arial;transform:rotate(-10deg);box-shadow:inset 2px 2px white,inset -2px -2px black,4px 5px #0006}
+.power{padding:5px;border:none;text-align:center;min-width:min(320px,97vw)}
+.power button{min-height:44px;margin:6px}
+.power::backdrop{background:#0007}
+.offscreen{max-width:none;max-height:none;width:100%;height:100%;background:black;color:white;overflow:hidden;font:18px monospace}
+@media(max-width:700px),(pointer:coarse){
+ .brat-os header{height:46px;font-size:16px}
+ .brat-os article header button{width:40px;height:40px}
+ .brat-os .beauty{top:52px}
+ .brat-os nav button{width:98px}
+ .brat-os .panel button,.brat-os aside button,.brat-os .panel label{min-height:44px}
+ .brat-os .panel{padding:6px}
+ .brat-os .tools button{min-width:76px;font-size:16px}
+ .brat-os footer{height:48px;gap:3px}
+ .brat-os main{bottom:48px}
+ .brat-os aside{bottom:48px;max-height:calc(100dvh - 48px)}
+ .brat-os #start,.brat-os #tasks button,.brat-os #sound,.brat-os #clock{height:42px}
+ .brat-os #tasks{overflow-x:auto;padding:2px}
+ .brat-os #tasks button{min-width:44px;max-width:44px}
+ .brat-os .tray{padding:0}
+ .brat-os #sound{width:38px}
+}
+.courtesy{display:flex;align-items:center;background:#215949;color:white;font:italic bold 16px Georgia;overflow:hidden;gap:12px;padding:0 10px}
+.courtesy img{width:44px;height:48px;object-fit:cover;transform:translateY(7px) rotate(14deg)}
+@media(prefers-reduced-motion:no-preference){
+ .courtesy img{animation:bow .75s both}
+ @keyframes bow{50%{transform:translateY(24px) rotate(35deg)}}
+}
+.brat-os .beauty-actions button{min-height:44px}
+
+/* The usable desktop excludes the taskbar. CSS keeps undragged windows centred
+   as content changes, including when a negotiation opens or a timer expires. */
+.brat-os article,.brat-os .power{width:min(660px,96vw);font-size:clamp(16px,1.35vw,18px)}
+.brat-os article:not(.max){max-height:calc(100% - 12px)}
+.brat-os article:is(#a7,#a9){width:min(720px,96vw)}
+.brat-os header{height:auto;min-height:44px;padding:4px 6px;gap:5px}
+.brat-os article header button{width:36px;height:36px;font-size:22px}
+.brat-os .beauty{top:50px}
+.brat-os .panel,.pad,.rename-form{padding:clamp(10px,2vw,20px)}
+.brat-os .panel button,.pad button,.rename-form button{min-height:44px}
+.brat-os textarea,.rename-form input{font:17px/1.5 Consolas,monospace;user-select:text}
+.brat-os textarea{display:block;height:min(360px,55dvh)}
+.brat-os .pad textarea{height:clamp(105px,23dvh,230px);margin-top:8px}
+.brat-os .pad .row{padding-inline:0}
+.pad summary{cursor:pointer;padding:12px 0}
+.samples,.swatches,.choices-final{display:flex;flex-wrap:wrap;gap:6px}
+.answer,.rename-form [role=status]{font-size:1.1em;line-height:1.4;font-weight:bold}
+.answer{background:#ffffdc;padding:14px}
+.rename-form{background:#e5e5dc;margin:6px;overflow-wrap:anywhere}
+.rename-form label{display:flex;align-items:center;gap:12px}
+.rename-form svg{width:44px;height:44px}
+.rename-form input{flex:1;min-width:100px;padding:6px}
+.rename-form [role=status]:not(:empty){padding:8px 0;color:navy}
+.brat-os .panel h3{margin:0 0 6px}
+.brat-os .panel fieldset{margin:12px 0}
+.brat-os .panel legend,.send{font-weight:bold}
+.brat-os .panel fieldset p{margin:10px 0;gap:8px}
+[data-paper="Teal"]{--wall:#008080}
+[data-paper="Midnight"]{--wall:#16184d}
+[data-paper="Rose"]{--wall:#883356}
+[data-paper="Portrait"]{--wall:#25476a url('/head.webp') right bottom / auto 70% no-repeat}
+body.brat-os{background:var(--wall,#008080);min-height:100dvh}
+.swatches button:before{content:'';display:block;width:32px;height:28px;background:var(--wall);border:1px solid black}
+.swatches [aria-pressed=true]{outline:2px solid navy;outline-offset:-3px}
+.allegation{position:absolute;top:24px;right:24px;background:#fff595;transform:rotate(4deg);font:italic 18px Georgia;padding:22px;box-shadow:3px 4px #0005}
+.allegation strong{display:block;font-size:24px}
+.prop{position:absolute;pointer-events:none;z-index:5;right:8%;top:12%;transform:rotate(-12deg)}
+.prop img{width:clamp(90px,18vw,165px)}
+.stamp{padding:6px;border:4px double #005c36;color:#005c36;background:#f7ffd9;font:bold 20px monospace}
+.belt{top:46%;left:0;right:0;height:24px;background:repeating-linear-gradient(90deg,#222 0 2px,#393939 2px 4px);box-shadow:0 3px 4px #0006}
+.belt:after{content:'';display:block;margin:-6px auto;width:46px;height:32px;border:4px outset silver;background:#be1824}
+@media(prefers-reduced-motion:no-preference){
+ .prop{animation:issue .28s ease-out}
+ @keyframes issue{from{opacity:0;scale:1.6}to{opacity:1;scale:1}}
+}
+.brat-os .power:not(.offscreen) p{font-size:1.3em;padding:12px}
+.brat-os .power.offscreen{width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:24px}
+.offscreen p{font:clamp(19px,3vw,32px)/1.4 monospace;margin:0;max-width:38ch}
+.farewell{position:absolute;bottom:0;width:min(380px,80vw);height:30dvh;left:50%;margin-left:max(-190px,-40vw);overflow:hidden}
+.farewell img{position:absolute;bottom:0;left:12%;height:95%}
+.farewell img+img{left:60%;height:64%}
+@media(max-width:700px),(pointer:coarse){
+ .brat-os article header button{width:44px;height:44px}
+ .brat-os .beauty{top:58px}
+ .brat-os header{gap:3px}
+ .brat-os .panel .row span{min-width:100px}
+ .brat-os .panel .row{padding-inline:0}
+ .brat-os .tools{gap:2px}
+ .brat-os .tools button{padding-inline:1px}
+ .brat-os .tools button:last-child{overflow-wrap:anywhere}
+ .brat-os .panel fieldset{padding:8px}
+ .brat-os .allegation{right:10px;font-size:16px;padding:12px}
+}
+#note-hint{min-height:2.6em;line-height:1.3;font-size:16px;color:#19204e;font-style:italic;padding-inline:6px;display:flex;align-items:center}
+#note-hint:not(:empty){background:#fff3b7;box-shadow:inset 3px 0 #b57806}
+
+

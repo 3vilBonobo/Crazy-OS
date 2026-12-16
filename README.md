@@ -1,12 +1,34 @@
-# CTRL+ART+DEL
+# BRAT.OS
 
-**Creative Technology Experiment 002** · [Launch Crazy OS](https://3vilbonobo.github.io/Crazy-OS/)
+A fictional computer with a disputed administrator. Open My Computer, try to take it back, then see what happens when you close the window.
 
-A desktop has developed taste. A system error grows a marble head, a folder looks back at you, and a goldfish escapes through a stack of windows.
+- Find Paint, Calculator, Command Prompt and Notepad in Start. The desktop starts with five shortcuts.
+- In My Documents, open Definitely_Not_About_You.txt. The diary uses predefined reactions to session events. It never copies your writing, drawings or command history. Restart clears it.
+- One victory earns a certificate. After two, open it to enforce a minute of cooperation, or enter `terms` in Command Prompt. After disputing Calculator’s bill, look in My Documents to contest the summons.
+- Draw a stroke to attract an audience. Try the eraser twice, draw a line or box, or pause and see who signs the drawing. Uninvited additions never become part of the PNG.
+- Try ordinary sums. You can reclaim a detained answer or wait for its release. Dispute the calculator’s fictional invoice and check the Recycle Bin.
+- In Command Prompt, type `help` to see the dares. Try “who's in charge” and audit the votes, or follow “behave” through its counteroffers. “silence” switches to gestures until “speak”. Escape dismisses an active performance before closing the window.
+- Paint works with a pointer, touch or the keyboard. Focus the canvas, move with arrows and press Space to start or finish. Keep merges the portrait into the painting. Reject removes the preview. Save PNG exports the committed canvas. Undo remembers up to 18 edits.
+- Calculator supports immediate desk arithmetic, percentages, repeated equals and keyboard input. Enter calculates and C clears.
+- Command Prompt accepts fictional commands only. Try `help`, `admin`, `tasks` and `terms`. Win two different disputes to negotiate one minute of cooperation. Arrow keys recall past commands.
+- Programs keep their data when closed. Restart or reloading the page clears the session.
+- In Notepad, type a recognised phrase on the last line or choose one from the list. Select Hand to BRAT.OS or press Ctrl+Enter. Drafts remain in memory until restart. Try “I am the boss” before claiming authority in Control Panel.
+- Rename FINAL in My Documents to challenge the suffix. Choose a wallpaper in Control Panel. Move a window three times to see it buckle up.
+- Occasional remarks slide up above the clock. Good Behaviour silences spontaneous remarks, and reduced motion skips the slide.
+- Start → Task Manager lets you end Attitude.exe for 12 seconds. Good Behaviour lasts until switched off or the session restarts.
+- Control Panel settles ownership. Maximise a window to meet David while EgoService.exe is running.
+- My Documents lists fictional system files. Choose Desktop to put one on the desktop, then drag it to the bin or use Move to bin. The first mischievous empty operation spills files. Reopen Recycle Bin to restore or delete them.
+- Escape dismisses the active encounter or closes the front window. Start → Shut Down ends the fictional session. Restart resets it.
+
+Run `npm run dev` for local play. Use `node --test *.test.mjs` with Node 22.18+ and `npm run build -- --outDir dist/brat-os` to check without updating the published files. The session controller lives in `personality.ts` and desktop reactions in `desktop.ts`.
+
+## Archived experiences
+
+Use `?preview=classic` for the previous comic desktop, `?preview=exhibition` for the art desktop below, or `?preview=legacy` for the original dialogs.
 
 ## Desktop interventions
 
-Run locally to try the latest changes. The GitHub Pages link above follows the last published build.
+These instructions apply to the exhibition preview.
 
 - Start → Play Movie runs a 35-second silent demonstration in a separate desktop. Follow Gerald, a witness behind the blinds and a missing banana slice into the final exhibition. Stop Movie or Escape returns to your own desktop. The same sequence plays with shorter transitions when reduced motion is enabled.
 - Start → Shut Down opens an optional exhibition at any time. The most recent subject takes the plinth. Earlier subjects, drive tools, inspections and Gerald's escape change the print. Return to Desktop or Escape keeps the session. Restart clears it. History stays in memory and excludes document text.

@@ -1,3 +1,4 @@
+import {desktopPersonality} from './desktop'
 import {attitude} from './brat'
 import {newSession,session} from './collection'
 import {movie,project} from './movie'
@@ -18,20 +19,30 @@ const canvas=$('main')
 canvas.tabIndex=0
 canvas.ariaLabel='Desktop. Press Enter here to summon the pointer artwork.'
 canvas.addEventListener('keydown',e=>{
- if(e.target===canvas&&e.key==='Enter'&&!film){
+ if(!live&&e.target===canvas&&e.key==='Enter'&&!film){
   if(brat)brat.comic('desktop')
   else creation(innerWidth*.45,innerHeight*.42)
  }
 })
 const mode=new URLSearchParams(location.search).get('preview')
+const live=mode===null||mode==='brat'
+if(live){
+ labels[2]='READ ME (IF YOU MUST)'
+ labels[7]='Control Panel'
+ labels[8]='Task Manager'
+ labels[9]='Notepad'
+ labels.push('Paint','Calculator','Command Prompt')
+ canvas.tabIndex=-1
+ canvas.ariaLabel='BRAT.OS desktop'
+}
 const legacy=mode==='legacy'
 const projecting=mode==='cinema'&&window.parent!==window
 const managerLink=legacy?'<button data-do="manager">'+icon(5)+'Task Manager</button>':''
-const button=(i:number)=>`<button data-app="${i}">${icon(i===6?0:i)}${labels[i]}</button>`
-$('nav').innerHTML=[0,1,2,3].map(button).join('')
-menu.innerHTML=[5,4,0,1,2,3].map(button).join('')+'<hr>'+managerLink+'<button data-do="shutdown">Shut Down...</button><button data-do="reset">Restart...</button>'
+const button=(i:number)=>`<button data-app="${i}">${icon(i===6?0:i===9?2:i)}${labels[i]}</button>`
+$('nav').innerHTML=(live?[0,1,3,7,2]:[0,1,2,3]).map(button).join('')
+menu.innerHTML=(live?[10,11,12,9,8,7,0,1,3,2]:[5,4,0,1,2,3]).map(button).join('')+'<hr>'+managerLink+'<button data-do="shutdown">Shut Down...</button><button data-do="reset">Restart...</button>'
 let z=1,film=false,muted=false
-const brat=mode===null||mode==='brat'?attitude():undefined
+const brat=mode==='classic'?attitude():undefined
 if(brat)canvas.ariaLabel='Desktop. Press Enter for a reaction.'
 let audio:AudioContext|undefined
 function tone(f=520,d=.13){
@@ -63,10 +74,17 @@ const content=[
  '<div class="folder"><button data-resident="fish">'+icon(1)+'Aquarium</button><button data-resident="flower">'+icon(1)+'Garden</button></div>',
  '<textarea aria-label="Read Me" spellcheck="false">CTRL+ART+DEL\n\nOpen Aquarium and Garden in My Documents. Drag one onto the other or tap either to trade costumes. Use Bin to send one to the gallery.\n\nClick the empty desktop for a little divine assistance.\n\nUse the arrow keys on a title bar to move a window. Press Escape to dismiss an effect. Start > Restart clears the desktop.</textarea>',
  '<div class="folder"><button data-do="next">'+icon(3)+'Empty Recycle Bin</button></div>','',cover,driveWindow]
+const os=live?desktopPersonality(openApp):undefined
+if(os){
+ for(const i of [0,1,3,7,8])content[i]='<div class="panel"></div>'
+ for(const i of [9,10,11,12])content[i]=''
+ content[2]='<textarea aria-label="Read Me" spellcheck="false">BRAT.OS\\n\\nStart has Paint, Calculator, Command Prompt and Notepad. Try terms in Command Prompt.\\n\\nStay out of My Documents. Especially the diary.\\n\\nOpen Notepad and try Please. Rename FINAL in My Documents.\\n\\nYou may call yourself Administrator. Control Panel has the paperwork.\\n\\nTry maximising a window. If I become difficult, Start → Task Manager → End Attitude.exe. My manners were last seen in the Recycle Bin.\\n\\nArrow keys move a focused title bar. Escape dismisses an encounter or closes a window.</textarea>'
+}
 const pets=residents(canvas,discard)
 const bin=new Set<Exhibit>(['banana'])
 const binButton=$('nav [data-app="3"]')
 function contents(){
+ if(live)return
  const latest=[...bin].at(-1)
  const visible=latest&&session.discarded.has(latest)
  const peek=binButton.querySelector<HTMLImageElement>('.bin-peek')
@@ -101,29 +119,40 @@ function releaseWave(){leaveOverlap();settle(()=>discard('boat'))}
 
 function openApp(i:number){
  const old=document.getElementById('a'+i)
- if(old){unpack(old);old.style.zIndex=String(++z);brat?.opened(i,old);return}
- const glyph=icon(i===6?0:i)
+ if(old){unpack(old);old.style.zIndex=String(++z);brat?.opened(i,old);if(os)old.querySelector("header")?.focus();return}
+ const glyph=icon(i===6?0:i===9?2:i)
  const w=document.createElement('article'),task=document.createElement('button')
  w.id='a'+i;w.className='raised';w.style.zIndex=String(++z)
  w.innerHTML=`<header>${glyph}${labels[i]}${i===5?'.exe':''}<button aria-label="Minimize">_</button><button aria-label="Maximize">□</button><button aria-label="Close">×</button></header>${content[i]}`
- desktop.append(w);if(i===1)pets.update();if(i===3)contents();tasks.append(task);task.innerHTML=glyph+labels[i]
- if(i!==5 && innerWidth>700&&innerHeight>=450){w.style.left=(innerWidth-w.offsetWidth)*(.28+i*.1)+'px';w.style.top=(innerHeight-w.offsetHeight)*(.22+i*.09)+'px'}
+ desktop.append(w);if(!live&&i===1)pets.update();if(i===3)contents();tasks.append(task);task.innerHTML=glyph+labels[i]
+ if(!os&&i!==5 && innerWidth>700&&innerHeight>=450){w.style.left=(innerWidth-w.offsetWidth)*(.28+i%5*.1)+'px';w.style.top=(innerHeight-w.offsetHeight)*(.22+i%5*.09)+'px'}
  task.onclick=()=>{
+ os?.recall(w)
+ os?.clearApp(w)
  if(film)return
  clearSpy()
  const revealing=cancelArt()
  if(w.hidden||(!revealing&&+w.style.zIndex===z))compress(w,task,!w.hidden)
  w.style.zIndex=String(++z)
  }
+ if(os)w.addEventListener('focusin',()=>{if(+w.style.zIndex!==z)w.style.zIndex=String(++z)})
  w.onpointerdown=()=>{clearSpy();w.style.zIndex=String(++z)}
  const bar=w.querySelector('header')!
  const [min,max,close]=bar.querySelectorAll('button')
- min.onclick=()=>{clearSpy();compress(w,task,true);task.focus();brat?.minimize(task)}
- max.onclick=()=>{w.classList.toggle('max');brat?.beauty(w)}
- close.onclick=()=>{
+ min.onclick=()=>{os?.recall(w);os?.clearApp(w);clearSpy();compress(w,task,true);task.focus();brat?.minimize(task)}
+ max.onclick=()=>{os?.recall(w);os?.clearApp(w);w.classList.toggle('max');brat?.beauty(w);os?.maximize(w)}
+ close.onclick=e=>{
+ if(os&&e.detail&&os.escapeButton(w,close))return
+ os?.recall(w)
+ os?.clearApp(w)
  const rect=w.getBoundingClientRect()
  w.remove();task.remove()
  clearSpy()
+ if(os){
+  const origin=document.querySelector<HTMLElement>('nav [data-app="'+i+'"]')
+  ;(origin??$('#start')).focus()
+  return
+ }
  if(brat){brat.closed(rect);return}
  // Inspect an actual vacancy, never a window just uncovered by closing another.
  const exposed=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)
@@ -140,12 +169,17 @@ function openApp(i:number){
  }
  bar.tabIndex=0
  bar.ariaLabel=labels[i]+' title bar. Arrow keys move the window. Shift and a sideways arrow pulls the wave.'
+ if(os){
+  bar.ariaLabel=labels[i]+' title bar. Arrow keys move the window.'
+  task.dataset.task=String(i)
+  os.open(i,w)
+ }
  let gesture:'spy'|'wave'|undefined
  function move(x:number,y:number,delta:number){
  w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,x))+'px'
  w.style.top=Math.max(0,Math.min(canvas.clientHeight-w.offsetHeight,y))+'px'
  const rect=w.getBoundingClientRect()
- if(brat)return
+ if(brat||os)return
  if(gesture!=='wave'&&overlap(w,rect)){
   gesture='spy'
  }else if(gesture!=='spy'&&tide(delta,rect,false,i,labels[i]))gesture='wave'
@@ -157,7 +191,8 @@ function openApp(i:number){
  gesture=undefined
  const dx=e.key==='ArrowRight'?80:e.key==='ArrowLeft'?-80:0
  move(w.offsetLeft+dx,w.offsetTop+(e.key==='ArrowUp'?-30:e.key==='ArrowDown'?30:0),e.shiftKey?dx*3:dx)
- releaseWave()
+ if(os)os.moved(w)
+ else releaseWave()
  }
  bar.onpointerdown=e=>{
  if((e.target as Element).closest('button')||w.classList.contains('max'))return
@@ -173,6 +208,7 @@ function openApp(i:number){
  bar.onlostpointercapture=()=>{
   bar.onpointermove=null
   if(brat){if(moved)brat.comic('drag')}
+  else if(os){if(moved)os.moved(w)}
   else releaseWave()
  }
  }
@@ -222,9 +258,13 @@ document.addEventListener('click',e=>{
  const b=(e.target as Element).closest('button')
  const menuWasOpen=!menu.hidden
  menu.hidden=b?.id==='start'?!menu.hidden:true
+ if(os){
+  $('#start').setAttribute('aria-expanded',String(!menu.hidden))
+  if(!menu.hidden)menu.querySelector('button')?.focus()
+ }
  brat?.menu(!menu.hidden)
  if(!b){
-  if(e.target===canvas&&!menuWasOpen&&!film&&!interrupted()){
+  if(!live&&e.target===canvas&&!menuWasOpen&&!film&&!interrupted()){
    if(brat){brat.comic('desktop');return}
    clearSpy()
    if(!cancelArt())creation(e.clientX,e.clientY)
@@ -240,11 +280,12 @@ document.addEventListener('click',e=>{
   return
  }
  if(!projecting){audio??=new AudioContext();void audio.resume()}
- if(b===sound){muted=!muted;sound.classList.toggle('off',muted);sound.ariaLabel=muted?'Enable sound':'Mute sound';tone();brat?.sound(sound,muted);return}
+ if(b===sound){muted=!muted;sound.classList.toggle('off',muted);sound.ariaLabel=muted?'Enable sound':'Mute sound';tone();brat?.sound(sound,muted);os?.mute(muted);return}
  tone(800,.08)
- if(b.dataset.do==='reset'){reset();return}
+ if(b.dataset.do==='reset'){if(os){location.reload();return}reset();return}
  if(film)return
  if(b.dataset.do==='shutdown'){
+  if(os){os.shutdown();return}
   if(brat){brat.comic('shutdown');return}
   clearMinistry()
   cancelArt()
@@ -253,6 +294,7 @@ document.addEventListener('click',e=>{
  }
  if(b.dataset.do==='manager'&&legacy){cancelArt();manager();return}
  if(b.id==='clock'){
+ if(os){os.date();return}
  if(brat){brat.time();return}
  const t=$('time')
  t.textContent=new Date().toLocaleDateString()
@@ -291,13 +333,18 @@ document.addEventListener('click',e=>{
  }
 })
 document.addEventListener('pointermove',e=>{
- if(film||interrupted()||!menu.hidden)return
+ if(live||film||interrupted()||!menu.hidden)return
  if(e.pointerType==='touch'&&e.target!==canvas)return
  if(e.buttons&&e.pointerType!=='touch')return
  pointer(e.clientX,e.clientY)
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
+ if(os){
+  if(!menu.hidden){menu.hidden=true;$('#start').setAttribute('aria-expanded','false');$('#start').focus()}
+  else os.escape()
+  return
+ }
  if(document.querySelector('#cinema'))return
  brat?.escape()
  brat?.menu(false)
@@ -343,8 +390,9 @@ window.addEventListener('resize',()=>{
  // The responsive exhibition owns the only remaining copy of an emptied bin.
  if(!projecting&&!canvas.querySelector('.act-gallery,.act-drive'))cancelArt()
  for(const w of desktop.querySelectorAll<HTMLElement>('article')){
+ if(os&&(w.hidden||w.classList.contains('max'))){w.style.removeProperty('left');w.style.removeProperty('top')}
  if(!w.style.left)continue
- const width=Math.min(w.id==='a5'?650:460,innerWidth*.96)
+ const width=os?w.offsetWidth:Math.min(w.id==='a5'?650:460,innerWidth*.96)
  w.style.left=Math.max(0,Math.min(parseFloat(w.style.left),innerWidth-width))+'px'
  w.style.top=Math.max(0,Math.min(parseFloat(w.style.top),canvas.clientHeight-Math.max(w.offsetHeight,230)))+'px'
  }

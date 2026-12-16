@@ -1,0 +1,508 @@
+import {keepsakes} from './keepsakes'
+import {programs} from './programs'
+import {gsap} from 'gsap'
+import {Personality,processes,phrases,papers} from './personality'
+import {showDavid} from './brat'
+import {icon} from './icons'
+import './desktop.css'
+
+const find=(s:string)=>document.querySelector<HTMLElement>(s)!
+const action=(key:string,label:string,file='')=>`<button data-command="${key}" data-file="${file}">${label}</button>`
+const link=(i:number,label:string)=>`<button data-app="${i}">${icon(i)}${label}</button>`
+
+export function desktopPersonality(openApp:(id:number)=>void){
+ const state=new Personality()
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ document.body.dataset.paper=state.paper
+ document.body.classList.add('brat-os')
+ const notice=document.createElement('div')
+ notice.className='notice'
+ notice.role='status'
+ document.body.append(notice)
+ const apps=programs(state,()=>{
+  if(state.cooperative){settle();notice.hidden=true}
+  render()
+ })
+ const records=keepsakes(state,render)
+ const shortcuts=new Set<string>()
+ const views=new WeakMap<HTMLElement,string>()
+ const nav=find('nav')
+ const bin=find('nav [data-app="3"]')
+ const sticky=document.createElement('button')
+ sticky.className='allegation'
+ sticky.hidden=true
+ sticky.innerHTML='<strong>Allegedly</strong>“I am the boss.”'
+ sticky.onclick=()=>openApp(7)
+ find('main').insertBefore(sticky,find('#windows'))
+ const computer=find('nav [data-app="0"]')
+ const start=find('#start')
+ start.setAttribute('aria-expanded','false')
+
+ let hide=0,lastAction=Date.now(),lastNotice=0
+ let escaped:HTMLElement|undefined
+ function say(line:string){
+  if(!line||state.speechless)return
+  document.querySelector('.review-request')?.remove()
+  clearTimeout(hide)
+  lastNotice=Date.now()
+  notice.textContent=line
+  notice.hidden=false
+  for(const a of notice.getAnimations())a.cancel()
+  if(!reduced.matches)notice.animate([
+   {opacity:0,translate:'0 105%'},
+   {opacity:1,translate:'0 -5px',offset:.72},
+   {opacity:1,translate:'0 0'}
+  ],{duration:380,easing:'ease-out'})
+  hide=window.setTimeout(()=>{
+   if(reduced.matches){notice.hidden=true;return}
+   const exit=notice.animate([{opacity:1},{opacity:0,translate:'0 16px'}],180)
+   exit.onfinish=()=>{notice.hidden=true}
+  },5200)
+ }
+ notice.hidden=true
+ function activity(){lastAction=Date.now()}
+ for(const event of ['pointerdown','keydown','pointermove','visibilitychange'])document.addEventListener(event,activity)
+ function cameo(asset:string,name:string,parent:HTMLElement){
+  const piece=document.createElement('img')
+  piece.className='prop '+name
+  piece.alt=''
+  piece.src='./'+asset+'.webp'
+  parent.append(piece)
+  setTimeout(()=>piece.remove(),2600)
+ }
+ function review(){
+  const box=document.createElement('div')
+  box.className='review-request raised'
+  box.innerHTML='<strong>How am I doing?</strong><button>Flawless</button><button>Needs work</button><button aria-label="Dismiss review">×</button>'
+  const [yes,no,dismiss]=box.querySelectorAll('button')
+  yes.onclick=()=>{
+   box.remove()
+   state.praise()
+   say('A unanimous verdict. I also voted.')
+   cameo('crown','ovation',document.body)
+  }
+  no.onclick=()=>{box.remove();records.faint();say('Interesting. I’ll have you reassessed.')}
+  dismiss.onclick=()=>box.remove()
+  document.body.append(box)
+  setTimeout(()=>box.remove(),11000)
+ }
+ function scheduleAside(delay:number){
+  setTimeout(()=>{
+   const now=Date.now()
+   const busy=document.hidden||!notice.hidden||escaped||now-lastNotice<12000||
+    document.querySelector('dialog[open],.beauty,aside:not([hidden]),input:focus,textarea:focus,article:not([hidden]) .antic:not([hidden]),article:not([hidden]) .paint-challenge:not([hidden])')
+   if(busy||state.cooperative){scheduleAside(9000);return}
+   if(now-lastAction>20000&&state.encounter('idle')){
+    say('Take your time. It’s not like I have plans.')
+    cameo('head','peek',document.body)
+   }else if(now-lastAction>30000&&state.encounter('knock')){
+    say('I don’t require attention. I require an audience.')
+    cameo('hand','knocking',notice)
+   }else if(now-lastAction>35000&&state.encounter('hello')){
+    say('I’m beginning to suspect you’re using this computer for your own purposes.')
+    const sign=document.createElement('div')
+    sign.className='prop hello-sign'
+    sign.textContent='HELLO?'
+    document.body.append(sign)
+    setTimeout(()=>sign.remove(),3200)
+   }else if(now-lastAction<15000&&state.victories.length&&state.encounter('review'))review()
+   else{
+    const line=state.aside(now)
+    if(line){
+     say(line)
+     const actionAtStart=lastAction
+     window.setTimeout(()=>{
+      if(lastAction!==actionAtStart||document.hidden||notice.textContent!==line||!notice.hidden||document.querySelector('dialog[open]')||!state.encounter('dragBack'))return
+      say('I’ll just put this back where you can admire it.')
+      cameo('hand','return-hand',notice)
+     },6700)
+    }
+   }
+   scheduleAside(31000+Math.random()*24000)
+  },delay)
+ }
+ scheduleAside(17000+Math.random()*6000)
+ setTimeout(()=>{
+  if(!document.querySelector('article,dialog[open]')&&state.owner==='new'&&!state.quiet()&&notice.hidden)say('BRAT.OS initialized. Administrative authority unverified.')
+ },2000)
+
+ function panel(i:number){
+  const files=[...state.files]
+  const rows=files.filter(([,p])=>p==='bin'||p==='spilled')
+  const spilled=rows.some(([,p])=>p==='spilled')
+  const courtesy=state.politeUntil&&!state.good?'<div class="courtesy"><img alt="" src="./head.webp">At your service. Under protest.</div>':''
+  const settings=`<label><input type="checkbox" ${state.good?'checked':''}> Good Behaviour</label>`
+  switch(i){
+   case 0:return `<div class="tools">${link(1,'My Documents')}${link(7,'Control Panel')}${link(8,'Task Manager')}</div>
+    <div class="row">Signed in as ${state.user} ${state.name!=='My Computer'?action('rename','Rename to My Computer'):''}</div>`
+   case 1:return `<div class="documents">${state.documents.map((name,i)=>action('read-'+i,icon(2)+name)).join('')}</div><h3>System files</h3>`+files.filter(([,p])=>p==='installed').map(([f])=>`<div class="row"><span>${f}</span>${shortcuts.has(f)?'':action('pin','Desktop',f)}${action('discard','Move to bin',f)}</div>`).join('')+link(3,'Recycle Bin')
+   case 3:return `<div class="row">${rows.length?rows.filter(([,p])=>p==='bin').length+' in bin':'Recycle Bin is empty'}
+    ${rows.some(([,p])=>p==='bin')?action('empty','Empty Recycle Bin'):''}${spilled?action('clear','Delete spilled files'):''}</div>`+
+    rows.map(([f,p])=>`<div class="row"><span>${f}${p==='spilled'?'<small>On desktop</small>':''}</span>${action('restore','Restore',f)}${action('delete','Delete',f)}</div>`).join('')
+   case 7:return `${settings}<fieldset><legend>Computer ownership</legend>
+    ${state.name} · ${state.owner==='new'?'unverified':state.owner}
+    ${state.negotiating&&!state.quiet()?`<p>${state.bossClaim?'“I am the boss” is a statement.':'Application received.'} Evidence of competence?</p>
+     <p>${action('assert','I make the rules')}${action('flatter','You’re magnificent')}${action('refuse','Let’s share')}</p>`:
+    `<p>${action('challenge','Claim authority')} ${action('shared','Share')} ${action('new','Reset dispute')}</p>`}
+    </fieldset>
+    <fieldset><legend>Wallpaper</legend><div class="swatches">${papers.map(p=>`<button data-command="paper" data-paper="${p}" aria-pressed="${p===state.paper}">${p}</button>`).join('')}</div></fieldset>
+    <div class="row">BRAT.OS · ${state.user}${link(8,'Task Manager')}</div>`
+   case 8:return `${settings}${courtesy}<div class="process-list inset">`+processes.map(f=>{
+    const status=state.status(f)
+    return `<div class="row"><span>${f}<small>${status}</small></span>${status==='Running'?action('end','End',f):['In bin','On desktop'].includes(status)?link(3,'Recycle Bin'):''}</div>`
+   }).join('')+'</div>'
+   default:return ''
+  }
+ }
+ function render(){
+  records.refresh()
+  apps.refresh()
+  if(state.cooperative){
+   document.querySelector('.review-request')?.remove()
+   document.querySelector('.relapse')?.remove()
+   settle()
+  }
+  document.body.dataset.paper=state.paper
+  sticky.hidden=!state.sticky||state.quiet()||state.owner==='claimed'
+  if(state.quiet()){
+   state.negotiating=false
+   state.sticky=false
+   document.querySelectorAll(state.good?'.prop':'.prop:not(.stamp)').forEach(el=>el.remove())
+  }
+  document.body.classList.toggle('polite',state.quiet())
+  for(const node of document.querySelectorAll('button[data-app="0"],[data-task="0"],#a0 header')){
+   const label=node.childNodes[1]
+   if(label&&label.textContent!==state.name){
+    label.textContent=state.name
+    if(node.matches('header'))node.ariaLabel=state.name+' title bar. Arrow keys move the window.'
+    if(!reduced.matches)node.animate([{scale:node.matches('header')?'1':'1.1',filter:'brightness(1.7)'},{scale:'1'}],350)
+   }
+  }
+  for(const el of document.querySelectorAll<HTMLElement>('#windows article .panel')){
+   const current=el.contains(document.activeElement)?document.activeElement as HTMLElement:null
+   const html=panel(+el.parentElement!.id.slice(1))
+   if(views.get(el)===html)continue
+   views.set(el,html)
+   el.innerHTML=html
+   for(const b of el.querySelectorAll('button[data-file]')){
+    const file=(b as HTMLElement).dataset.file
+    if(file)b.ariaLabel=b.textContent+' '+file
+   }
+   if(current){
+    const same=current.matches('input')?el.querySelector('input'):Array.from(el.querySelectorAll('button')).find(b=>b.dataset.command===current.dataset.command&&b.dataset.file===current.dataset.file&&b.dataset.paper===current.dataset.paper)
+    ;(same??el.parentElement!.querySelector('header'))?.focus()
+   }
+  }
+  for(const [f,p] of state.files){
+   const existing=nav.querySelector(`[data-file="${f}"]`)
+   if(p!=='installed')shortcuts.delete(f)
+   if(p!=='spilled'&&!shortcuts.has(f)){existing?.remove();continue}
+   if(existing)continue
+   nav.insertAdjacentHTML('beforeend',action('inspect',icon(2)+f,f))
+   if(!reduced.matches){
+    const a=bin.getBoundingClientRect(),b=nav.lastElementChild!.getBoundingClientRect()
+    nav.lastElementChild!.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px) rotate(-35deg)`},{transform:'none'}],500)
+   }
+  }
+ }
+ function recall(w?:HTMLElement){
+  if(!escaped||(w&&escaped!==w))return
+  escaped.querySelector('.fugitive')?.remove()
+  escaped.querySelector('header button:last-child')?.classList.remove('vacant')
+  escaped=undefined
+ }
+ function settle(){
+  recall()
+  document.querySelector('.beauty')?.remove()
+ }
+ document.addEventListener('change',e=>{
+  if(!(e.target instanceof HTMLInputElement)||!e.target.closest('.panel'))return
+  state.good=e.target.checked
+  if(state.good)settle()
+  render()
+  say(state.good?'Good Behaviour enabled.':'Standard mischief restored.')
+ })
+ function command(key:string,file:string){
+  if(key.startsWith('read-')){records.open(Number(key.slice(5)));return}
+  let line=''
+  switch(key){
+   case 'challenge':
+    if(state.quiet())line=state.decide('claimed')
+    else state.negotiating=true
+    break
+   case 'assert':case 'flatter':case 'refuse':
+    line=state.negotiate(key)
+    if(key==='flatter')prop(find('#a7'),'crown')
+    break
+   case 'end':line=state.end(file);break
+   case 'discard':line=state.discard(file);break
+   case 'pin':
+    shortcuts.add(file)
+    find('#a1 header button').click()
+    line='Drag '+file+' to the bin or select it for options.';break
+   case 'empty':{
+    const before=state.seen.has('spill')
+    line=state.empty()
+    if(!before&&state.seen.has('spill'))find('#a3 header button').click()
+    break
+   }
+   case 'clear':
+    for(const [f,p] of state.files)if(p==='spilled')state.resolve(f,false)
+    line='Desktop cleared.'
+    break
+   case 'delete':case 'restore':line=state.resolve(file,key==='restore');break
+   case 'rename':case 'claimed':case 'shared':case 'new':line=state.decide(key);break
+   case 'inspect':openApp(shortcuts.has(file)?1:3);return
+   default:return
+  }
+  if(state.quiet())settle()
+  if(state.files.get('EgoService.exe')!=='installed')document.querySelector('.beauty')?.remove()
+  render()
+  say(line)
+ }
+ document.addEventListener('click',e=>{
+  const b=(e.target as Element).closest<HTMLElement>('[data-command]')
+  if(b?.dataset.command==='paper'){
+   const paper=papers.find(p=>p===b.dataset.paper)
+   if(paper){say(state.wallpaper(paper));render()}
+   return
+  }
+  if(b)command(b.dataset.command!,b.dataset.file!)
+ })
+ computer.oncontextmenu=e=>{e.preventDefault();openApp(7)}
+ nav.oncontextmenu=e=>{
+  const b=(e.target as Element).closest<HTMLElement>('[data-file]')
+  if(b){e.preventDefault();command('inspect',b.dataset.file!)}
+ }
+ // Pointer capture keeps a drag local to fictional desktop objects.
+ nav.onpointerdown=e=>{
+  const b=(e.target as Element).closest<HTMLElement>('[data-file]')
+  if(!b||e.button!==0)return
+  b.setPointerCapture(e.pointerId)
+  b.onpointermove=p=>{b.style.translate=(p.clientX-e.clientX)+'px '+(p.clientY-e.clientY)+'px'}
+  b.onlostpointercapture=()=>{b.onpointermove=null;b.style.translate=''}
+  b.onpointerup=p=>{
+   const r=bin.getBoundingClientRect()
+   if(p.clientX>=r.left&&p.clientX<=r.right&&p.clientY>=r.top&&p.clientY<=r.bottom)command('discard',b.dataset.file!)
+  }
+ }
+ setInterval(()=>{
+  const line=state.tick()
+  if(line){
+   render()
+   if(document.querySelector('dialog[open]')||document.hidden)return
+   if(state.temperament==='relapsing'&&!state.cooperative&&state.encounter('testBoundary')){
+    const slip=document.createElement('div')
+    slip.className='relapse raised'
+    slip.innerHTML='<span role="status">Time’s up. Am I still on probation?</span><button>Back in line</button><button>As you were</button>'
+    const [behave,free]=slip.querySelectorAll('button')
+    behave.onclick=()=>{slip.remove();state.courtesy(Date.now());render();say('Another twelve seconds. You’re enjoying this.')}
+    free.onclick=()=>{slip.remove();say('I’ve missed me too.')}
+    document.body.append(slip)
+    setTimeout(()=>slip.remove(),12000)
+   }else say(line)
+  }
+ },250)
+
+ function carpet(){
+  const runner=document.createElement('div')
+  runner.className='prop carpet'
+  document.body.append(runner)
+  setTimeout(()=>runner.remove(),2100)
+ }
+ function prop(w:HTMLElement,key:'belt'|'crown'|'stamp'){
+  if(!state.encounter(key))return
+  const el=document.createElement('div')
+  el.className='prop '+key
+  el.ariaHidden='true'
+  if(key==='crown')el.innerHTML='<img src="./crown.webp" alt="">'
+  if(key==='stamp')el.textContent='APPROVED'
+  w.append(el)
+  window.setTimeout(()=>el.remove(),1600)
+ }
+ let draft='',reply=''
+ function notepad(w:HTMLElement){
+  w.insertAdjacentHTML('beforeend',`<div class="pad">
+   <label for="draft">Write a phrase on the last line</label>
+   <textarea id="draft" spellcheck="false" aria-describedby="note-hint"></textarea>
+   <div id="note-hint" role="status"></div>
+   <div class="row"><button class="send">Hand to BRAT.OS</button><small>Ctrl + Enter</small></div>
+   <div class="answer inset" role="status"></div>
+   <details><summary>Seven recognised phrases</summary><div class="samples">${phrases.map(p=>`<button>${p}</button>`).join('')}</div></details>
+  </div>`)
+  const area=w.querySelector('textarea')!
+  const answer=w.querySelector<HTMLElement>('.answer')!
+  const hint=w.querySelector<HTMLElement>('#note-hint')!
+  let timer=0
+  function clearHint(){
+   clearTimeout(timer)
+   hint.textContent=''
+  }
+  function invite(){
+   clearHint()
+   if(area.value.split('\n').at(-1)?.trim())return
+   timer=window.setTimeout(()=>{
+    if(document.hidden||!w.isConnected||!w.contains(document.activeElement)||w.hidden||
+     w.querySelector('details[open],.beauty,.proofreader,.fugitive'))return
+    hint.textContent=state.notepadHint(area.value)
+   },4500)
+  }
+  w.addEventListener('focusin',e=>{
+   if(e.target===area||e.target===w.querySelector('header'))invite()
+  })
+  w.addEventListener('focusout',clearHint)
+  area.value=draft
+  answer.textContent=reply||'Awaiting instructions.'
+  area.oninput=()=>{
+   draft=area.value
+   invite()
+   if(draft.trim().length>=3&&state.encounter('peekNote')){
+    const note=document.createElement('button')
+    note.className='prop proofreader'
+    note.innerHTML='<img src="./eye.webp" alt="">No peeking'
+    note.onclick=()=>{note.remove();answer.textContent='I was checking the spelling. From behind you.';area.focus()}
+    answer.textContent='Is that about me?'
+    w.append(note)
+    setTimeout(()=>note.remove(),6200)
+   }
+  }
+  const submit=()=>{
+   clearHint()
+   const phrase=state.recognise(area.value)
+   if(phrase==='Good OS'){prop(w,'crown');if(!state.quiet()&&!state.seen.has('carpet')){state.seen.add('carpet');carpet()}}
+   if(phrase==='Please')prop(w,'stamp')
+   reply=state.instruction(area.value)
+   answer.textContent=reply
+   w.querySelector('.proofreader')?.remove()
+   if(state.quiet()){settle();notice.hidden=true}
+   render()
+  }
+  w.querySelector<HTMLButtonElement>('.send')!.onclick=submit
+  area.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();submit()}}
+  for(const b of w.querySelectorAll<HTMLButtonElement>('.samples button'))b.onclick=()=>{
+   draft+=(draft&&!draft.endsWith('\n')?'\n':'')+b.textContent
+   area.value=draft
+   area.focus()
+   area.scrollTop=area.scrollHeight
+  }
+ }
+ function folder(w:HTMLElement){
+  const form=document.createElement('form')
+  form.className='rename-form'
+  form.innerHTML=`<label for="folder-name">${icon(1)}<strong></strong></label>
+   <div class="row"><input id="folder-name" aria-label="Folder name" required maxlength="45"><button>Rename</button></div>
+   <div role="status"></div><div class="choices-final"><button type="button">Use my name</button> <button type="button">Keep the suffix</button></div>`
+  w.insertBefore(form,w.querySelector('.panel'))
+  const input=form.querySelector('input')!
+  const choices=form.querySelector<HTMLElement>('.choices-final')!
+  function update(line:string){
+   form.querySelector('strong')!.textContent=state.folder
+   form.querySelector('[role=status]')!.textContent=line
+   input.value=state.proposed||state.folder
+   choices.hidden=!state.proposed
+   input.readOnly=!!state.proposed
+   form.querySelector('button')!.disabled=!!state.proposed
+   if(state.proposed)choices.querySelector('button')!.focus()
+  }
+  update(state.proposed?'Which name shall we keep?':'')
+  form.onsubmit=e=>{
+   e.preventDefault()
+   if(!state.proposed)update(state.renameFolder(input.value))
+  }
+  choices.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{update(state.settleFolder(i===0));input.focus()})
+ }
+ function shutdown(){
+  notice.hidden=true
+  const dialog=document.createElement('dialog')
+  dialog.className='raised power'
+  dialog.ariaLabel='Shut Down BRAT.OS'
+  dialog.innerHTML=`<header>Shut Down BRAT.OS</header><p>${state.quiet()?'Shut down this session?':state.conceded?'Leaving while you’re ahead?':state.temperament==='impressed'?'Just when you were getting interesting.':'Without consulting me? Fascinating.'}</p><button>Cancel</button> <button>Shut Down</button>`
+  document.body.append(dialog)
+  dialog.showModal()
+  dialog.onclose=()=>{dialog.remove();start.focus()}
+  const [cancel,off]=dialog.querySelectorAll('button')
+  cancel.onclick=()=>dialog.close()
+  off.onclick=()=>{
+   settle()
+   dialog.oncancel=e=>e.preventDefault()
+   dialog.className='power offscreen'
+   dialog.innerHTML='<div class="farewell"><img src="./head.webp" alt=""><img src="./hand.webp" alt=""></div><p role="status"></p><button>Restart</button>'
+   dialog.querySelector('p')!.textContent=state.goodbye()
+   const restart=dialog.querySelector('button')!
+   restart.onclick=()=>location.reload()
+   restart.focus()
+   const stage=dialog.querySelector<HTMLElement>('.farewell')!
+   const [head,hand]=stage.querySelectorAll('img')
+   if(reduced.matches||state.quiet())stage.hidden=true
+   else gsap.timeline({onComplete:()=>{stage.hidden=true}})
+    .from(head,{yPercent:110,rotation:-18,duration:.48})
+    .from(hand,{yPercent:120,duration:.32},'-=.2')
+    .to(hand,{rotation:32,transformOrigin:'50% 95%',yoyo:true,repeat:3,duration:.17})
+    .to(stage,{scaleY:.01,duration:.24,delay:.18})
+    .to(stage,{scaleX:0,duration:.18})
+  }
+ }
+ return {
+  recall,shutdown,clearApp:apps.clear,
+  moved(w:HTMLElement){
+   const count=Number(w.dataset.moves||0)+1
+   w.dataset.moves=String(count)
+   if(count>=3)prop(w,'belt')
+  },
+  open(i:number,w:HTMLElement){
+   if(i===9)notepad(w)
+   if(i===1)folder(w)
+   const line=i===0?state.openComputer():''
+   render()
+   w.querySelector('header')?.focus()
+   apps.open(i,w)
+   if(i!==9&&i!==12)records.watch(w)
+   say(line)
+  },
+  maximize(w:HTMLElement){
+   const page=w.querySelector('.beauty')
+   if(page){page.remove();return}
+   w.scrollTop=0
+   if(w.classList.contains('max')&&state.files.get('EgoService.exe')==='installed'&&state.encounter('beauty'))
+    showDavid(w,state.lowered,()=>{state.lowered=true;state.remember('standards')})
+  },
+  escapeButton(w:HTMLElement,close:HTMLButtonElement){
+   if(w.querySelector('.beauty')||w.scrollTop>0||!state.encounter('escape'))return false
+   escaped=w
+   const x=document.createElement('button')
+   x.className='fugitive'
+   x.textContent='×'
+   x.ariaLabel='Catch and close'
+   close.classList.add('vacant')
+   w.append(x)
+   x.focus()
+   if(!reduced.matches)x.animate([{transform:'translate(52px,-42px)'},{transform:'rotate(-10deg)'}],350)
+   say(state.temperament==='impressed'?'Let’s see if you can catch me, too.':'I’m sorry, was I boring you?')
+   x.onclick=()=>{
+    state.caught=true
+   state.remember('catch')
+    state.files.set('My Dignity.exe','bin')
+    close.click()
+    render()
+    say('Caught. My dignity’s in the bin. Your certificate’s in My Documents.')
+   }
+   return true
+  },
+  escape(){
+   if(document.querySelector('dialog[open]'))return
+   const review=document.querySelector('.review-request,.relapse')
+   if(review){review.remove();return}
+   const top=[...document.querySelectorAll<HTMLElement>('#windows article:not([hidden])')].sort((a,b)=>+b.style.zIndex-+a.style.zIndex)[0]
+   notice.hidden=true
+   if(top?.querySelector('.beauty')){top.querySelector('.beauty')!.remove();top.querySelector('header')?.focus()}
+   else if(top&&apps.clear(top))top.querySelector('header')?.focus()
+   else top?.querySelector<HTMLButtonElement>('header button:last-child')?.click()
+  },
+  mute(muted:boolean){
+   state.muted=muted
+   if(muted){state.hush();records.sign()}
+   if(muted&&state.status('SelectiveHearing.dll')==='Running'&&state.encounter('mute'))say('I CAN STILL TYPE.')
+  },
+  date(){say(new Date().toLocaleDateString())}
+ }
+}

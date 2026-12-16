@@ -1,0 +1,80 @@
+.calculator,.command-line{position:relative;isolation:isolate}
+.antic{position:absolute;z-index:3;inset:0;margin:auto;width:min(94%,365px);height:fit-content;max-height:96%;overflow:auto;background:#fff9da;color:#111;box-shadow:5px 5px #111;border:3px solid #111;padding:14px;display:grid;justify-items:center;gap:12px;text-align:center;font:17px/1.3 Tahoma,Arial,sans-serif}
+.antic button,.paint-challenge button{min-height:44px;font-weight:bold}
+.antic.giant-four{background:#ff602c;width:90%;transform:rotate(-3deg)}
+.giant-four strong{font:1000 min(40vw,25vh)/.95 Arial;color:#fff4d2;text-shadow:6px 6px navy}
+.antic.tiny-four{font:bold 12px monospace;width:48px}
+.apples div{font-size:clamp(28px,6vw,48px)}
+.spill-digits div{display:flex;font:bold clamp(20px,5vw,36px) monospace;gap:2px;height:80px;align-items:end}
+.spill-digits img{position:absolute;width:60px;right:4%;bottom:64px;pointer-events:none}
+.antic.invoice,.antic.paper{background:repeating-linear-gradient(#fffef2 0 25px,#e6e2d5 25px 26px);font:18px/1.4 Consolas,monospace;border:0;border-bottom:4px dashed #141414;box-shadow:2px 6px 16px #0007;transform:rotate(-2deg)}
+.invoice b,.paper b{font:bold 22px/1.1 'Courier New',monospace;letter-spacing:1px}
+.invoice strong{border-block:2px dashed #222;padding:9px}
+.antic.stamp-bill,.denied{pointer-events:none;transform:rotate(-12deg);font:bold 22px monospace;color:#ac1824;border:5px double currentColor;background:#fffde8;width:fit-content;max-width:85%}
+.antic.wipe,.antic.obey,.antic.blush{bottom:auto;top:8%;pointer-events:none}
+.antic.obey button{pointer-events:auto}
+.antic.wipe{width:93%;height:68px;overflow:hidden}
+.wipe img{position:absolute;left:0;top:0;width:95px}
+.antic.blush{width:160px;background:none;border:none;box-shadow:none;padding:0;overflow:visible;top:15%}
+.blush img:first-child{width:128px;filter:sepia(1) hue-rotate(295deg) saturate(3)}
+.blush img+img{width:104px;position:absolute;top:-25px;left:25px;transform:rotate(-10deg)}
+.blush b{font-size:42px;position:absolute;bottom:7px;left:56px}
+.apology img{height:56px}
+.nosy,.autograph,.tear,.denied{position:absolute;pointer-events:none}
+.nosy{display:flex;gap:4%;transform:translate(-50%,-50%);min-width:76px;filter:drop-shadow(3px 4px 0 #111)}
+.nosy span{width:48%;aspect-ratio:1.13;background:ivory;border:2px solid black;border-radius:56% 44% 50% 50%;display:grid;place-items:center;transform:rotate(-9deg)}
+.nosy span+span{transform:rotate(11deg)}
+.nosy span:before{content:'';background:radial-gradient(circle at 30% 27%,white 0 10%,#111 12% 39%,#278a87 42% 60%,#111 63%);width:60%;aspect-ratio:1;border-radius:50%;translate:var(--dx,0%) var(--dy,0%)}
+.tear{width:16px;height:16px;border:2px solid;border-radius:0 50% 50%;background:#59ccff;transform:rotate(45deg)}
+.autograph{bottom:8%;right:12%;color:navy;transform:rotate(-12deg);font:italic 700 clamp(32px,6vw,68px)/1 Georgia;text-decoration:underline}
+.autograph img{position:absolute;width:85%;right:-30%;bottom:25%;z-index:1}
+.denied{bottom:8%;right:8%;padding:5px}
+.paint-challenge{position:absolute;right:8%;top:30%;z-index:1}
+.paint-challenge button{background:#ffed65;transform:rotate(3deg)}
+.prop.hello-sign{position:fixed;top:auto;bottom:56px;right:15%;background:#ffed65;color:black;font:italic 1000 36px Arial;border:3px solid;padding:14px}
+@media(prefers-reduced-motion:no-preference){
+ .antic{animation:objection .32s ease-out}
+ .giant-four strong{animation:inflate .65s ease-out}
+ .antic.invoice,.antic.paper{animation:feed .7s both}
+ .spill-digits b{animation:tumble .55s calc(var(--i)*55ms) both}
+ .spill-digits img,.wipe img{animation:sweep 1s both}
+ .nosy{transition:left .26s;animation:objection .3s}
+ .autograph img{animation:sign 1s both}
+ .autograph b{animation:ink 1s both}
+ .tear{animation:cry 1s both}
+ @keyframes objection{from{scale:.45;opacity:.2}75%{scale:1.06}}
+ @keyframes inflate{from{scale:.16}65%{scale:1.25}}
+ @keyframes feed{from{clip-path:inset(0 0 100%);translate:0 -20%}to{clip-path:inset(0);translate:0 0}}
+ @keyframes tumble{from{translate:0 -68px}70%{translate:0 0}85%{translate:0 -8px}to{rotate:28deg}}
+ @keyframes sweep{from{left:-15%}to{left:85%}}
+ @keyframes sign{from{translate:-135% 0}40%{translate:-55% 22%}to{translate:0 0}}
+ @keyframes ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+ @keyframes cry{to{translate:0 65px;opacity:0}}
+}
+@media(max-width:700px){
+ .antic{padding:10px;font-size:16px;gap:7px}
+ .antic.paper,.antic.invoice{font-size:16px}
+}
+.antic.ransom{background:#ffdf46;max-width:84%;transform:rotate(-3deg)}
+.ransom b{font:900 23px/1 Arial}
+.loot{position:relative;display:grid;place-items:center;min-height:72px;width:100%}
+.loot img{position:absolute;height:80px;right:5%;top:-10px}
+.loot strong{position:relative;font:bold clamp(18px,5vw,36px) monospace;overflow-wrap:anywhere;max-width:100%;padding:5px 12px;background:#fffce0;box-shadow:3px 4px #111;transform:rotate(7deg)}
+.multiply .loot strong{box-shadow:5px 5px navy,10px 10px coral,15px 15px black}
+.antic.grab,.antic.crumb{top:12px;bottom:auto;width:90%;height:64px;display:flex;justify-content:center;pointer-events:none;overflow:hidden}
+.grab img{height:82px}
+.antic.heckler{top:10%;bottom:auto;display:flex;align-items:center;font-weight:bold}
+.heckler img{width:24%;max-height:80px;object-fit:contain}
+.heckler button{flex:none}
+.squatter{position:absolute;pointer-events:none;height:35%;transform:translate(-50%,-92%)}
+.prop.proofreader{pointer-events:auto;top:20%;display:grid;justify-items:center;right:8%;color:navy;font-weight:bold}
+.proofreader img{width:74px}
+@media(prefers-reduced-motion:no-preference){
+ .grab img{animation:swipe-digit 1.1s both}
+ .squatter{animation:objection .4s}
+ .loot img{animation:swipe-digit .65s reverse}
+ @keyframes swipe-digit{0%{translate:140% 30%}50%{translate:0 0}100%{translate:-90% 30%}}
+}
+.calculator:has(.ransom:not([hidden])) output{background:repeating-linear-gradient(45deg,navy 0 6px,#333675 6px 12px);color:transparent}
+.calculator:has(.ransom:not([hidden])) .readout:after{content:' EXHIBIT A';font-weight:bold;font-size:13px}
+
