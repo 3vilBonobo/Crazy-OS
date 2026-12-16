@@ -11,7 +11,7 @@ export function keepsakes(state:Personality,render:()=>void){
  disguise.innerHTML='<img src="./head.webp" alt=""><svg viewBox="0 0 120 32" aria-hidden="true"><path d="M60 14Q44 -4 26 15T1 7Q5 40 60 23Q115 40 119 7Q112 29 94 15T60 14Z"/></svg>'
  desk.prepend(disguise)
  function refresh(){
-  disguise.hidden=!(state.rejected&&state.paper==='Portrait'&&!state.cooperative)
+  disguise.hidden=!(state.vain&&state.rejected&&state.paper==='Portrait'&&!state.cooperative)
   if(state.cooperative)document.querySelectorAll('.theatrics').forEach(el=>el.remove())
  }
  refresh()
@@ -30,7 +30,7 @@ export function keepsakes(state:Personality,render:()=>void){
  function perform(key:Memory){
   if(state.cooperative||document.querySelector('dialog[open]'))return
   if(key==='reject'||key==='standards')faint()
-  if(key==='praise'&&state.encounter('parade')){
+  if(state.vain&&key==='praise'&&state.encounter('parade')){
    const pieces=Array.from({length:24},(_,i)=>`<i style="left:${(i*37)%100}%;--n:${i%7}"></i>`).join('')
    act('parade',pieces+'<div><img src="./head.webp" alt=""><img src="./crown.webp" alt=""></div>')
   }
@@ -58,19 +58,25 @@ export function keepsakes(state:Personality,render:()=>void){
   close.onclick=()=>dialog.close()
   dialog.onclose=()=>{
    dialog.remove()
-   document.querySelector<HTMLElement>('#a1 [data-command="read-'+index+'"]')?.focus()
+   document.querySelector<HTMLElement>('#a1 [data-id="builtin:'+index+'"]')?.focus()
   }
   if(index===0){
    const lines=state.diary.slice().reverse()
    paper.className='journal'
-   paper.innerHTML=`<h2>Private. Especially you.</h2><p>${state.reflection}</p>
+   paper.innerHTML=`<h2>${state.sender} · Private. Especially you.</h2><p>${state.reflection}</p>
     ${lines.map(entry=>`<div><time>${clock.format(entry.time)}</time><span>${entry.line}</span></div>`).join('')}`
    if(lines.length&&!state.cooperative&&!state.seen.has('diary')){
     state.seen.add('diary')
     const hand=document.createElement('button')
     hand.className='cover-entry'
     hand.innerHTML='<img src="./hand.webp" alt=""><span>Move hand</span>'
-    hand.onclick=()=>{hand.remove();close.focus()}
+    let moved=false
+    hand.onclick=()=>{
+     const second=paper.querySelectorAll('div')[1]
+     if(!moved&&second){moved=true;second.append(hand);hand.querySelector('span')!.textContent='Both hands off';hand.focus();return}
+     hand.remove();close.focus()
+     paper.querySelector('p')!.textContent='Fine. Enjoy your little biography.'
+    }
     paper.querySelector('div')!.append(hand)
     setTimeout(()=>hand.remove(),5000)
    }
@@ -80,7 +86,7 @@ export function keepsakes(state:Personality,render:()=>void){
    paper.innerHTML=`<small>BRAT.OS · OFFICE OF MINOR DEFEATS</small><h2>Temporarily Correct</h2>
     <p>It is reluctantly certified that you ${state.victories.slice(0,2).join(' and ')}.</p>
     <b>Signed under considerable emotional pressure</b>
-    <div class="seal">BRAT.OS</div>
+    <div class="seal">${state.identity}</div>
     <p role="status">${state.conceded?'One minute of cooperation awarded.':state.victories.length<2?'One more victory and I’ll behave for a minute. Try catching my close button or renaming FINAL.':''}</p>`
    if(!state.conceded&&state.victories.length>=2&&!state.cooperative){
     const truce=document.createElement('button')

@@ -1,6 +1,6 @@
 import type {Personality} from './personality'
 
-export function paint(state:Personality){
+export function paint(state:Personality,saveDocument:(content:string)=>void,react:()=>void){
  const root=document.createElement('div')
  root.className='studio'
  const tools=['Brush','Eraser','Line','Box','Oval']
@@ -10,7 +10,7 @@ export function paint(state:Personality){
  <label>Size <input type="range" min="1" max="36" value="6"></label></div>
  <div class="easel inset"><canvas width="840" height="460" tabindex="0" aria-label="Painting. Arrow keys move the brush, Space starts and ends a stroke."></canvas>
  <img class="model" src="./head.webp" alt="David" hidden><i hidden></i></div>
- <div class="paint-actions"><button>Undo</button><button>Clear</button><button>Portrait</button><button hidden>Keep</button><button hidden>Reject</button><button>Save PNG</button></div>
+ <div class="paint-actions"><button>Undo</button><button>Clear</button><button>Portrait</button><button hidden>Keep</button><button hidden>Reject</button><button>Save As</button><button>Export PNG</button></div>
  <div role="status">Draw here. Portrait adds a separate layer.</div>`
  const canvas=root.querySelector('canvas')!
  const ctx=canvas.getContext('2d',{willReadFrequently:true})!
@@ -18,8 +18,23 @@ export function paint(state:Personality){
  const model=root.querySelector('img')!
  const cursor=root.querySelector('i')!
  const [colour,size]=root.querySelectorAll('input')
- const buttons=root.querySelectorAll('.paint-tools button')
- const [undo,clear,portrait,keep,reject,save]=root.querySelectorAll<HTMLButtonElement>('.paint-actions button')
+ const buttons=root.querySelectorAll<HTMLButtonElement>('.paint-tools button')
+ const paths=['M5 19Q1 19 3 14L7 12L17 2L20 5L10 15Q10 20 5 19Z','M2 14L13 3L21 10L11 20H8ZM7 9L15 16','M3 19L20 3','M3 5H20V18H3Z','M2 12A9 7 0 1 0 20 12A9 7 0 1 0 2 12']
+ buttons.forEach((b,i)=>{
+  b.title=tools[i];b.ariaLabel=tools[i]
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" fill="'+(i===1?'#f7a9c1':'none')+'" d="'+paths[i]+'"/></svg>'
+ })
+ const palette=document.createElement('div')
+ palette.className='ink-palette'
+ for(const hex of ['000000','808080','800000','808000','008000','008080','000080','800080','ffffff','c0c0c0','ff0000','ffff00','00ff00','00ffff','0000ff','ff00ff']){
+  const swatch=document.createElement('button')
+  swatch.title=swatch.ariaLabel='Ink #'+hex
+  swatch.style.backgroundColor='#'+hex
+  swatch.onclick=()=>{colour.value='#'+hex;colour.dispatchEvent(new Event('change'))}
+  palette.append(swatch)
+ }
+ root.querySelector('.paint-actions')!.after(palette)
+ const [undo,clear,portrait,keep,reject,save,exportPng]=root.querySelectorAll<HTMLButtonElement>('.paint-actions button')
  const status=root.querySelector<HTMLElement>('[role=status]')!
  const history:ImageData[]=[]
  let tool='Brush',x=width/2,y=height/2,startX=x,startY=y
@@ -55,6 +70,12 @@ export function paint(state:Personality){
   b.textContent=label
   b.onclick=()=>{respond();canvas.focus({preventScroll:true})}
   challenge.replaceChildren(b)
+  if(label.includes('Better')){
+   const decline=document.createElement('button')
+   decline.textContent='Keep my ink'
+   decline.onclick=()=>{dismiss();status.textContent='Fine. I’ll wear the pink myself.'}
+   challenge.append(decline)
+  }
  }
  function refuse(){
   state.unsigned=true
@@ -70,10 +91,10 @@ export function paint(state:Personality){
  function signLater(){
   clearTimeout(delay)
   delay=window.setTimeout(()=>{
-   if(!root.offsetWidth||!root.closest('article')?.contains(document.activeElement)||drawing||!model.hidden||!state.encounter('signature'))return
+   if(!state.vain||!root.offsetWidth||!root.closest('article')?.contains(document.activeElement)||drawing||!model.hidden||!state.encounter('signature'))return
    dismiss()
    autograph.hidden=false
-   status.textContent='I’ll sign. You can be “studio of”.'
+   status.textContent='Hold still. I’m just adding the most valuable six letters.'
    ask('Remove signature',refuse)
    undo.disabled=false
   },challenge.hidden?5200:14000)
@@ -105,7 +126,7 @@ export function paint(state:Personality){
   eyes.style.top=Math.max(21,Math.min(79,(y+startY)*50/height))+'%'
   eyes.style.width=Math.max(16,Math.min(37,Math.abs(x-startX)*76/width))+'%'
   eyes.hidden=false
-  status.textContent='I’m supervising. Your Eraser looks underqualified.'
+  status.textContent='I’m not staring. I’m sitting for the next one.'
   ask('Erase eyes',shoo)
  }
  colour.onchange=()=>{
@@ -133,13 +154,13 @@ export function paint(state:Personality){
  },true)
  function choose(name:string){
   tool=name
-  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===name)))
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.title===name)))
   if(name==='Eraser'&&!model.hidden&&state.encounter('eraser')){
    model.classList.add('flinch')
    status.textContent='I’ll just stand over here.'
   }else model.classList.remove('flinch')
  }
- buttons.forEach(b=>b.addEventListener('click',()=>choose(b.textContent!)))
+ buttons.forEach(b=>b.addEventListener('click',()=>choose(b.title)))
  choose(tool)
  function blank(){
   ctx.fillStyle='white'
@@ -157,6 +178,7 @@ export function paint(state:Personality){
   if(drawing)return
   clearTimeout(delay)
   if(!autograph.hidden)dismiss()
+  canvas.dataset.drawing="true"
   drawing=true
   startX=x
   startY=y
@@ -183,9 +205,10 @@ export function paint(state:Personality){
  }
  function finish(){
   if(!drawing)return
+  delete canvas.dataset.drawing
   drawing=false
   pointer=undefined
-  if(model.hidden&&['Line','Box'].includes(tool)&&state.encounter(tool==='Line'?'perch':'frame')){
+  if((state.vain||tool==='Line')&&model.hidden&&['Line','Box'].includes(tool)&&state.encounter(tool==='Line'?'perch':'frame')){
    dismiss()
    const prop=document.createElement('img')
    prop.className='squatter'
@@ -196,7 +219,7 @@ export function paint(state:Personality){
    easel.append(prop)
    status.textContent=tool==='Line'?'A perfectly good perch.':'Oh good. My own office.'
    ask(tool==='Line'?'Shoo!':'Evict David',()=>{dismiss();status.textContent='I’ll take my business elsewhere.'})
-  }else if(model.hidden&&tool!=='Eraser'&&(history.length===1||tool==='Oval')&&state.encounter('eyes'))watch()
+  }else if(model.hidden&&tool!=='Eraser'&&(tool==='Oval'||Math.hypot(x-startX,y-startY)>65)&&state.encounter('eyes'))watch()
   if(model.hidden&&autograph.hidden)signLater()
   if(tool==='Eraser'&&challenge.hidden&&state.encounter('dust')){
    status.textContent='Evidence removed. I shall remember everything.'
@@ -213,6 +236,7 @@ export function paint(state:Personality){
   return [(e.clientX-r.left)*width/r.width,(e.clientY-r.top)*height/r.height]
  }
  canvas.onpointerdown=e=>{
+  react()
   if(e.button!==0||pointer!==undefined)return
   finish()
   cursor.hidden=true
@@ -257,14 +281,14 @@ export function paint(state:Personality){
  function offer(){
   dismiss()
   layer(true)
-  status.textContent=state.quiet()?'Portrait preview. Keep or reject?':'I’ve supplied the subject. You may do the background.'
+  status.textContent=state.cooperative||!state.vain?'Portrait preview. Keep or reject?':'I’ve supplied the subject. You may do the background.'
  }
  portrait.onclick=offer
  reject.onclick=()=>{
   layer(false)
   state.rejected=true
   state.remember('reject')
-  status.textContent=state.quiet()?'Portrait removed.':'Rejected? Try Portrait in Control Panel. I’ve made changes.'
+  status.textContent=state.cooperative||!state.vain?'Portrait removed.':'Removing the focal point. Brave.'
   portrait.focus()
  }
  keep.onclick=()=>{
@@ -281,17 +305,32 @@ export function paint(state:Personality){
   layer(false)
   state.praisedArt=true
   state.remember('keep')
-  status.textContent=state.quiet()?'Portrait added.':'You have an excellent eye. Both of mine, in fact.'
+  status.textContent=state.cooperative||!state.vain?'Portrait added.':'You have an excellent eye. Both of mine, in fact.'
   portrait.focus()
  }
- save.onclick=()=>{
+ save.onclick=()=>saveDocument(canvas.toDataURL('image/png'))
+ exportPng.onclick=()=>{
   const link=document.createElement('a')
   link.download='BRAT-OS.png'
   link.href=canvas.toDataURL('image/png')
   link.click()
   status.textContent=model.hidden?'PNG export requested.':'Exported without the preview. Choose Keep to include it.'
  }
- return {root,dismiss,refresh(){
+ function load(content:string){
+  finish();dismiss();layer(false)
+  const image=new Image()
+  image.onload=()=>{
+   finish();remember()
+   ctx.clearRect(0,0,width,height)
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height)
+   ctx.drawImage(image,0,0,width,height)
+   dirty=true
+   status.textContent='Document opened.'
+  }
+  image.src=content
+ }
+ return {root,dismiss,load,canLoad:()=>!dirty||confirm("Open this image over the current painting? Undo will restore it."),refresh(){
+  if(!state.vain&&(!autograph.hidden||easel.querySelector('.squatter[src$="head.webp"]')))dismiss()
   if(state.cooperative){dismiss();easel.querySelectorAll('.tear,.denied').forEach(el=>el.remove())}
   if(automatic&&(state.quiet()||state.status('EgoService.exe')!=='Running')){
    layer(false)

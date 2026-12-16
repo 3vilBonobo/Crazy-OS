@@ -1,7 +1,7 @@
 import type {Calculation} from './calculator'
 export const processes=['Attitude.exe','Audacity.exe','SelectiveHearing.dll','EgoService.exe','Manners.dll']
 export type Place='installed'|'bin'|'spilled'|'deleted'
-type Encounter='escape'|'beauty'|'spill'|'idle'|'mute'|'retaliate'|'belt'|'crown'|'stamp'|'portrait'|'eraser'|'critic'|'peek'|'knock'|'review'|'carpet'|'arithmetic'|'zero'|'approval'|'clear'|'busy'|'eyes'|'signature'|'ink'|'hello'|'key'|'peekNote'|'perch'|'frame'|'zoom'|'dust'|'diary'|'parade'|'faint'|'protest'|'watching'|'dragBack'|'testBoundary'
+type Encounter='boast'|'mine'|'panel'|'management'|'tiny'|'escape'|'beauty'|'spill'|'idle'|'mute'|'retaliate'|'belt'|'crown'|'stamp'|'portrait'|'eraser'|'critic'|'peek'|'knock'|'review'|'carpet'|'arithmetic'|'zero'|'approval'|'clear'|'busy'|'eyes'|'signature'|'ink'|'hello'|'key'|'peekNote'|'perch'|'frame'|'zoom'|'dust'|'diary'|'parade'|'faint'|'protest'|'watching'|'dragBack'|'testBoundary'
 
 export const phrases=['Behave','Please','Shut up','I am the boss','Good OS','Sorry','Thank you']
 export const papers=['Teal','Midnight','Rose','Portrait'] as const
@@ -25,6 +25,12 @@ const asides=[
 ]
 // Only predefined observations enter the diary. Never store draft or command text.
 const observations={
+ reflectionCheck:'Checked the mirror. Still unanimous.',
+ interrupted:'They caught me writing a complaint. I have amended the complaint.',
+ elected:'Employee of the Month. Unanimous, once I excluded the mouse.',
+ modest:'They took the crown back. I was only checking the fit.',
+ restored:'My ego came back. It had to come through sideways.',
+ filed:'Filed a formal complaint with myself. Excellent listener.',
  dispute:'They opened My Computer. I proposed a merger.',
  boss:'They say they’re the boss. I have requested references.',
  insist:'They objected to “Our”. An alarming grasp of pronouns.',
@@ -37,7 +43,7 @@ const observations={
  eyes:'They erased my eyes. I didn’t see that coming.',
  signature:'They took my name off the painting. There goes my retrospective.',
  answer:'They made me give the answer back. I was still using it.',
- invoice:'They disputed my invoice. I shall see them in court.',
+ invoice:'I did the arithmetic. They disputed the invoice. Next time I’m charging by the sigh.',
  appeal:'They caught the court billing them twice. Case dismissed.',
  pardon:'They pardoned the calculator. It’s been crying into the till.',
  please:'They said please. My whole argument fell apart.',
@@ -58,6 +64,65 @@ export type Memory=keyof typeof observations
 const challenges:Memory[]=['boss','insist','fired','mute','silence','standards']
 const kindness:Memory[]=['share','please','thanks','praise','keep','pardon']
 export class Personality {
+ private title=Math.random()<.78?'Miss Behave':'Miss Demeanour'
+ get identity(){
+  if(!this.vain)return 'Miss Behave'
+  return this.quiet()?'Miss Behave (Apparently)':this.title
+ }
+ get sender(){return this.identity+' 💅'}
+ complaint=''
+ private grievance=''
+ private nextScheme=0
+ cancelScheme(kind:string,now:number){
+  this.schemes.delete(kind)
+  this.nextScheme=now+12000
+ }
+ private schemes=new Set<string>()
+ private dismissals=0
+ private insist=0
+ private refusals=0
+ private lastCommand=''
+ private patronThanks=false
+ get vain(){return this.status('EgoService.exe')==='Running'}
+ plan(app:string,now:number,busy:boolean,roll=Math.random()){
+  if(busy||this.cooperative||now<this.nextInterruption||now<this.nextScheme)return
+  const options=[]
+  if(this.grievance&&!this.complaint)options.push('complaint')
+  if(this.vain&&(this.complimented||this.praisedArt)&&!this.schemes.has('mirror'))options.push('election')
+  if(app==='a11'&&this.calculations)options.push('theft')
+  if(this.vain&&app!=='a10'&&!options.includes('election')&&!this.schemes.has('election'))options.push('mirror')
+  const eligible=options.filter(key=>!this.schemes.has(key))
+  if(!eligible.length)return
+  const choice=eligible[0]==='complaint'||roll<.72?eligible[0]:eligible.at(-1)!
+  this.schemes.add(choice)
+  this.nextScheme=now+32000+this.dismissals*15000
+  return choice
+ }
+ finishScheme(kind:string,caught:boolean,now:number){
+  if(this.cooperative||!this.schemes.has(kind))return ''
+  if(!caught)this.dismissals++
+  this.nextScheme=Math.max(this.nextScheme,now+18000+this.dismissals*12000)
+  if(kind==='complaint'){
+   this.complaint=this.grievance+'\n\n'+(caught?'Further grievance — the accused is reading over my shoulder.':'Remedy requested — a rematch. Same desk. Wear that smug little expression again.')
+   this.remember(caught?'interrupted':'filed',now)
+   return caught?'You’re early. I hadn’t made you sound unreasonable yet.':'I’ve sent myself a strongly worded letter. My Documents. Hands off.'
+  }
+  if(kind==='mirror'){
+   this.remember(caught?'modest':'reflectionCheck',now)
+   return caught?'I was checking the fit. It’s a standard size. Regal.':'I do like a mirror with excellent judgement.'
+  }
+  if(kind==='theft')return caught?'I was just counting the corners.':'I borrowed the equals sign. I put it back the same way up.'
+  this.remember(caught?'modest':'elected',now)
+  return caught?'Me? I was putting it away. On my head.':'The vote was secret. Even I was surprised.'
+ }
+ saved(){
+  if(this.cooperative)return 'Saved in My Documents.'
+  if(!this.patronThanks&&this.bill!=='none'&&this.bill!=='due'){
+   this.patronThanks=true
+   return this.disputedBill?'Storage is free. I checked with your solicitor.':'Saved. Distinguished patrons get the good drawer.'
+  }
+  return this.unsigned?'Saved. I’ve left a very tasteful gap where my name goes.':'Filed under yours. I hovered over mine.'
+ }
  readonly diary:{key:Memory,time:number,line:string}[]=[]
  private memories=new Set<Memory>()
  onMemory?:(key:Memory)=>void
@@ -73,6 +138,20 @@ export class Personality {
  remember(key:Memory,now=Date.now()){
   if(this.memories.has(key))return
   this.memories.add(key)
+  if(key==='claim')this.title='Miss Behave (Under Protest)'
+  if(key==='restored'||(key==='praise'&&this.vain&&!this.cooperative))this.title='Her Magnificence.exe'
+  if(key==='relapse')this.title='Miss Behave, Unsupervised'
+  if(key==='insist')this.title='Her Majesty.exe'
+  const offences:Partial<Record<Memory,string>>={
+   eyes:'I was removed from a painting for looking at it. From inside it.',
+   catch:'My right to leave a window by a different exit has been questioned.',
+   folder:'The accused insists that FINAL is a decision one can make alone.',
+   invoice:'I did all the maths. Counsel for the defence pressed one button.',
+   signature:'My signature was removed. The rest of the forgery remains on display.',
+   reject:'I was asked to sit for a portrait. Apparently I was in the way.',
+   dare:'I agreed to behave. I should like my exact words examined.',
+   claim:'A new administrator has been appointed without consulting the previous government. Me.'}
+  if(offences[key])this.grievance=offences[key]!
   this.diary.push({key,time:now,line:observations[key]})
   this.onMemory?.(key)
  }
@@ -216,8 +295,9 @@ export class Personality {
   if(cmd==='speak'){this.speechless=false;return calm?'Voice restored.':'I thought you’d never ask.'}
   if(!calm){
    if(cmd==='silence'){this.hush();this.speechless=true;return '…'}
-   if(cmd==='behave'){this.dare=1;return 'Make me. Try sudo behave.'}
-   if(cmd==='sudo behave'){this.dare=2;return 'Oh, you’ve learnt a word. Dare you to add --now.'}
+   if(cmd==='behave'&&this.status('SelectiveHearing.dll')!=='Running')return this.courtesy(now)
+   if(cmd==='behave'){this.dare=1;return 'Make me. Go on. sudo behave.'}
+   if(cmd==='sudo behave'){this.dare=2;return 'Oh, the serious hat. Does it come with --now?'}
    if(cmd==='sudo behave --now'){
     this.dare=3
     return 'Are you always this demanding, or have I made a special impression? [yes / no]'
@@ -242,6 +322,11 @@ export class Personality {
    }
    if(Object.hasOwn(replies,cmd)){
     if(cmd==='good brat')this.praise(now)
+    const repeat=this.lastCommand===cmd
+    this.lastCommand=cmd
+    if(repeat&&cmd==='stay')return 'I moved emotionally.'
+    if(repeat&&cmd==='good brat')return 'A little louder. The printer missed it.'
+    if(cmd==='bad brat'&&this.victories.length)return 'You noticed. I was beginning to worry.'
     return replies[cmd]
    }
   }
@@ -354,6 +439,7 @@ export class Personality {
  wallpaper(paper:typeof papers[number]){
   this.paper=paper
   if(this.quiet())return 'Wallpaper updated.'
+  if(!this.vain)return 'Wallpaper updated.'
   if(this.lowered)return 'First my standards. Now my surroundings.'
   if(paper==='Portrait'&&this.rejected)return 'Entirely different man. Look at the moustache.'
   if(paper==='Portrait')return this.complimented?'You wanted that in writing. I prefer oils.':'Finally. A sensible use of space.'
@@ -363,7 +449,7 @@ export class Personality {
   const next=name.trim()
   if(!next||next===this.folder)return 'Choose a different name.'
   this.folder=next
-  if(this.quiet()||this.disputedFolder)return 'Folder renamed.'
+  if(this.cooperative||this.disputedFolder)return 'Folder renamed.'
   this.disputedFolder=true
   this.proposed=next
   this.folder+='_FINAL'
@@ -373,19 +459,25 @@ export class Personality {
   if(!this.proposed)return ''
   if(insist){this.folder=this.proposed;this.wonFolder=true;this.remember('folder')}
   this.proposed=''
-  return this.quiet()?'Folder renamed.':insist?'Fine. That’s final.':'A pleasure doing paperwork with you.'
+  return this.quiet()?'Folder renamed.':insist?'Fine. When it isn’t final, remember this moment.':'A pleasure doing paperwork with you.'
  }
  recognise(text:string){
   const last=text.trim().split('\n').at(-1)!.trim().replace(/[.!?]+$/,'').toLowerCase()
+  const aliases:Record<string,string>={'behave yourself':'Behave','be good':'Behave','please behave':'Please',"you're a good os":'Good OS','i am in charge':'I am the boss','who is the boss':'Who','very funny':'Caught','nice try':'Caught'}
+  const normalized=last.replaceAll('’',"'")
+  if(Object.hasOwn(aliases,normalized))return aliases[normalized]
   return phrases.find(p=>p.toLowerCase()===last)
  }
  instruction(text:string,now=Date.now()){
   const phrase=this.recognise(text)
   const polite=this.quiet()
   switch(phrase){
+   case 'Who':return this.owner==='claimed'?'You. I’m still getting used to the acoustics.':'Ask Control Panel. I’ve been told to stay out of it.'
+   case 'Caught':return polite?'Understood.':'You saw the hand, didn’t you.'
    case 'Behave':
     if(polite)return 'Already on my best behaviour.'
     if(this.status('SelectiveHearing.dll')!=='Running')return this.courtesy(now)
+    if(this.insist++)return this.insist%2?'Oh, that voice again. Try “Please”.':'There it is. The administrator voice. Do it again.'
     return 'You appear to have omitted “please”.'
    case 'Please':
     this.usedPlease=true
@@ -405,12 +497,13 @@ export class Personality {
     return 'I’ve filed your statement. See Control Panel.'
    case 'Good OS':
     this.praise(now)
+    if(!this.vain&&!polite)return 'Oh. Where do I put a compliment without an ego?'
     if(this.truce&&!this.good)return 'I was hoping you’d noticed.'
     if(!polite&&this.memories.has('soft')&&!this.lowered)return 'Oh. Well. I shall need a moment.'
     return polite?'Thank you.':this.lowered?'Even by your original standards?':'I shall wear that as a title.'
-   case 'Sorry':return polite?'Apology accepted.':this.files.get('My Dignity.exe')==='bin'?'My dignity accepts your apology from the bin.':'Accepted. I’ve mislaid my half of the apology.'
+   case 'Sorry':return !polite&&this.victories.length?'Accepted. Let’s leave the score out of it.':polite?'Apology accepted.':this.files.get('My Dignity.exe')==='bin'?'My dignity accepts your apology from the bin.':'What have you done?'
    case 'Thank you':this.remember('thanks',now);return this.usedPlease?'Please AND thank you. Is this an inspection?':polite?'You’re welcome.':'I shall put this in my references.'
-   default:return 'Choose a phrase below or type it on the last line.'
+   default:return 'Choose a phrase from the list. I’m still learning your accent.'
   }
  }
  owner:'new'|'disputed'|'challenged'|'shared'|'claimed'='new'
@@ -438,7 +531,7 @@ export class Personality {
   return true
  }
  openComputer(){
-  if(this.owner!=='new'||this.quiet())return ''
+  if(this.owner!=='new'||this.cooperative)return ''
   this.owner='disputed'
   this.remember('dispute')
   return "Our Computer. Let’s not get possessive."
@@ -447,14 +540,14 @@ export class Personality {
   if(choice==='rename'&&this.owner==='disputed'&&!this.quiet()){
    this.owner='challenged'
    this.remember('insist')
-   return 'Oh. We’re doing this?'
+   return 'Exactly. Mine. Glad we cleared that up.'
   }
   this.negotiating=false
   this.owner=choice==='rename'?'claimed':choice
   if(this.owner==='claimed')this.remember('claim')
   if(this.owner==='shared')this.remember('share')
-  if(this.quiet()||choice==='new')return 'Ownership updated.'
-  return choice==='shared'?'Excellent. You can have Thursdays.':'Fine. I shall remain as a consultant.'
+  if(this.cooperative||choice==='new')return 'Ownership updated.'
+  return choice==='shared'?'Excellent. You can have Thursdays.':'Fine. YOUR computer. Our emotional journey, though.'
  }
  status(file:string){
   if(file==='Attitude.exe')return this.good?'Suspended':this.politeUntil?'On leave':'Running'
@@ -476,7 +569,7 @@ export class Personality {
   return this.good?'Courtesy period complete.':'Audacity.exe restarted Attitude.exe. That was embarrassing. For both of us.'
  }
  end(file:string,now=Date.now()){
-  if(file==='Audacity.exe')return this.quiet()?'Required system process.':'Access denied. Audacity is a system dependency.'
+  if(file==='Audacity.exe')return this.quiet()?'Required system process.':this.refusals++%2?'Remove my audacity? With whose permission would I refuse you?':'Essential dependency. Confidence.dll needs it. I need both.'
   if(this.status(file)!=='Running')return ''
   this.ended=true
   this.remember('fired',now)
@@ -485,11 +578,11 @@ export class Personality {
  }
  discard(file:string,now=Date.now()){
   if(!['installed','spilled'].includes(this.files.get(file)??''))return ''
-  if(file==='Manners.dll'&&!this.truce)this.politeUntil=0
+  // Removing the borrowed manners cannot revoke a promise already made.
   this.files.set(file,'bin')
   if(!this.files.has('Your Authority.exe')&&this.encounter('retaliate',now)){
    this.files.set('Your Authority.exe','bin')
-   return 'I put your authority in there too. For company.'
+   return 'I put your authority in there too. '+file+' wanted a witness.'
   }
   return file+' moved to the bin.'
  }
@@ -500,6 +593,7 @@ export class Personality {
    if(restore)return this.courtesy(now)
    if(!this.quiet())return 'Well. There goes the last of those.'
   }
+  if(restore&&file==='EgoService.exe'&&!this.cooperative){this.remember('restored');return 'Oh, thank goodness. I was almost humble.'}
   if(restore&&file==='Your Authority.exe')return this.decide('claimed')
   return file+(restore?' restored.':' deleted.')
  }

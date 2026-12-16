@@ -2,9 +2,10 @@ import {calculatorShow,commandShow} from './antics'
 import {Calculator} from './calculator'
 import {paint} from './paint'
 import type {Personality} from './personality'
+import type {DivaTool} from './diva'
 import './programs.css'
 
-function calculator(state:Personality,refresh:()=>void){
+function calculator(state:Personality,refresh:()=>void,react:(tool:DivaTool,action?:string)=>void){
  const calc=new Calculator()
  const root=document.createElement('div')
  root.className='calculator'
@@ -20,6 +21,7 @@ function calculator(state:Personality,refresh:()=>void){
  const act=calculatorShow(root,state,refresh)
  function press(key:string){
   act.clear()
+  react('calculator',key)
   const cleared=key==='C'&&calc.display!=='0'
   const result=calc.press(key)
   answer.textContent=calc.display
@@ -40,7 +42,7 @@ function calculator(state:Personality,refresh:()=>void){
  return {root,act}
 }
 
-function terminal(state:Personality,refresh:()=>void){
+function terminal(state:Personality,refresh:()=>void,react:(tool:DivaTool,action?:string)=>void){
  const form=document.createElement('form')
  form.className='command-line'
  form.innerHTML=`<div role="log" tabindex="0">BRAT.OS [Department of Selective Obedience]\nType “help” for commands.</div>
@@ -80,6 +82,7 @@ function terminal(state:Personality,refresh:()=>void){
   history.push(cmd)
   if(history.length>60)history.shift()
   index=history.length
+  react('terminal','run')
   act.clear()
   if(cmd.toLowerCase()==='cls')log.textContent=''
   else{
@@ -108,11 +111,11 @@ function terminal(state:Personality,refresh:()=>void){
  return {root:form,act,clearHint}
 }
 
-export function programs(state:Personality,refresh:()=>void){
- const studio=paint(state)
- const calc=calculator(state,refresh),shell=terminal(state,refresh)
+export function programs(state:Personality,refresh:()=>void,save:(type:'text'|'image',content:string,name:string)=>void,react:(tool:DivaTool,action?:string)=>void){
+ const studio=paint(state,(content)=>save('image',content,'BRAT-OS.png'),()=>react('paint','stroke'))
+ const calc=calculator(state,refresh,react),shell=terminal(state,refresh,react)
  const apps=new Map<number,HTMLElement>([[10,studio.root],[11,calc.root],[12,shell.root]])
- return {clear(w:HTMLElement){
+ return {canLoad:studio.canLoad,openImage:studio.load,clear(w:HTMLElement){
   if(w.contains(calc.root))return calc.act.clear()
   if(w.contains(shell.root))return shell.act.clear()
   if(w.contains(studio.root))return studio.dismiss()
@@ -120,7 +123,7 @@ export function programs(state:Personality,refresh:()=>void){
  },refresh(){
   studio.refresh()
   if(state.cooperative){calc.act.clear();shell.clearHint()}
-  if(state.quiet())shell.act.clear()
+  if(state.cooperative&&!state.speechless)shell.act.clear()
  },open(i:number,w:HTMLElement){
   const root=apps.get(i)
   if(!root)return

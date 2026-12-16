@@ -55,3 +55,24 @@
  .brat-os aside button{padding-block:7px}
 }
 .command-hint{color:#ffe784;line-height:1.35;min-height:2.7em;padding-inline:2px;text-wrap:pretty}
+.studio{display:grid;grid-template-columns:82px minmax(0,1fr);gap:6px}
+.studio .paint-actions{grid-column:1/-1;grid-row:1;gap:3px}
+.studio .paint-tools{grid-column:1;grid-row:2;align-content:start;gap:2px}
+.paint-tools button{width:39px;padding:4px}
+.paint-tools svg{width:24px;height:24px}
+.paint-tools label{flex-wrap:wrap}
+.studio .easel{grid-column:2;grid-row:2;align-self:start;margin:0;width:100%;overflow:hidden}
+.studio .ink-palette,.studio [role=status],.studio .paint-challenge{grid-column:1/-1}
+.studio .paint-challenge{position:static;display:flex;flex-wrap:wrap;gap:6px}
+.studio .paint-challenge button{transform:none}
+.studio .ink-palette{display:grid;grid-template-columns:repeat(8,28px);gap:2px}
+.studio .ink-palette button{min-height:26px;padding:0;box-shadow:inset 2px 2px #444,inset -2px -2px #eee}
+.studio [role=status]{border:2px inset #eee;padding:5px}
+@media(max-width:600px){
+ .studio{display:flex;flex-direction:column}
+ .studio .paint-actions{order:-1}
+ .studio .paint-tools{gap:3px}
+ .paint-tools label{font-size:14px}
+ .studio .ink-palette{grid-template-columns:repeat(8,1fr)}
+ .studio .ink-palette button{min-height:34px}
+}

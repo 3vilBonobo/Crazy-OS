@@ -139,10 +139,14 @@ function openApp(i:number){
  w.onpointerdown=()=>{clearSpy();w.style.zIndex=String(++z)}
  const bar=w.querySelector('header')!
  const [min,max,close]=bar.querySelectorAll('button')
- min.onclick=()=>{os?.recall(w);os?.clearApp(w);clearSpy();compress(w,task,true);task.focus();brat?.minimize(task)}
+ min.onclick=()=>{os?.recall(w);os?.clearApp(w);clearSpy();compress(w,task,true);task.focus();brat?.minimize(task);os?.minimized(task)}
  max.onclick=()=>{os?.recall(w);os?.clearApp(w);w.classList.toggle('max');brat?.beauty(w);os?.maximize(w)}
- close.onclick=e=>{
- if(os&&e.detail&&os.escapeButton(w,close))return
+ if(os){
+  close.onpointerenter=e=>{if(e.pointerType==='mouse')os.escapeButton(w,close)}
+  bar.ondblclick=e=>{if(!(e.target as Element).closest('button'))os.escapeButton(w,close)}
+ }
+ close.onclick=()=>{
+
  os?.recall(w)
  os?.clearApp(w)
  const rect=w.getBoundingClientRect()
@@ -262,6 +266,7 @@ document.addEventListener('click',e=>{
   $('#start').setAttribute('aria-expanded',String(!menu.hidden))
   if(!menu.hidden)menu.querySelector('button')?.focus()
  }
+ os?.menu(!menu.hidden)
  brat?.menu(!menu.hidden)
  if(!b){
   if(!live&&e.target===canvas&&!menuWasOpen&&!film&&!interrupted()){

@@ -133,3 +133,15 @@ body.brat-os{background:var(--wall,#008080);min-height:100dvh}
 #note-hint:not(:empty){background:#fff3b7;box-shadow:inset 3px 0 #b57806}
 
 
+.notice:before{display:none}
+.notice>b{display:block;color:#852256;font:bold 17px Tahoma,sans-serif;margin-bottom:4px}
+.notice.system-note>b{color:navy}
+.emphatic{text-decoration:underline double #ed4480}
+.prop.tab-boast{position:fixed;top:6px;left:50%;right:auto;width:max-content;max-width:96vw;transform:translateX(-50%);background:#ffd4e7;padding:8px 14px;font:bold 16px Tahoma;z-index:11}
+.tiny-guest{position:fixed;bottom:32px;top:auto;left:14%;width:66px}
+@media(prefers-reduced-motion:no-preference){
+ .prop.tab-boast{animation:point-up .8s ease-in-out 4}
+ @keyframes point-up{50%{translate:0 6px;opacity:.64}}
+ .prop.tiny-guest{animation:miniature 2.6s both}
+ @keyframes miniature{0%{scale:2}35%,80%{scale:.45}100%{translate:0 100%}}
+}
